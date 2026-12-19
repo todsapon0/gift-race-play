@@ -41,7 +41,15 @@ li.first .n{background:var(--gold)}
 .z{margin-left:auto;font-size:13px;color:var(--mut)}
 .podium{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:flex-end}
 .pod{flex:1 1 220px;max-width:320px;background:var(--card);border-radius:20px 20px 0 0;padding:20px;text-align:center;border-top:6px solid var(--gold)}
-.pod .big{font-size:24px;font-weight:700} .pod .gift{color:var(--gold);margin-top:6px}
+.pod .big{font-size:24px;font-weight:700}
+#trophy{font-size:clamp(72px,18vw,120px);line-height:1;filter:drop-shadow(0 6px 18px rgba(242,181,68,.55));animation:trophy 1.6s ease-in-out infinite alternate}
+@keyframes trophy{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-8px) rotate(4deg)}}
+#win{font-size:clamp(30px,7vw,52px);color:#F2B544;margin-top:6px}
+.pod.p1{border-top-width:10px;box-shadow:0 0 28px rgba(242,181,68,.5);background:#26304a}
+.pod.p1 .big{font-size:32px;color:#F2B544}
+.pod .medal{font-size:40px;line-height:1.1}
+@media (max-width:700px){.podium{flex-direction:column;align-items:stretch}.pod{max-width:none;flex:none;margin-top:0!important;border-radius:20px}.pod.p1{order:1}.pod.p2{order:2}.pod.p3{order:3}}
+@media (prefers-reduced-motion:reduce){#trophy{animation:none}} .pod .gift{color:var(--gold);margin-top:6px}
 .rows{display:flex;flex-direction:column;gap:8px}
 .rrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--bg);border-radius:12px;padding:10px 14px;min-height:44px;opacity:0;transform:translateY(8px);transition:.4s}
 .rrow.show{opacity:1;transform:none}
@@ -162,7 +170,7 @@ body.tv label.mode:has(:focus-visible){border-color:#fff}
 </section>
 
 <section id="result">
- <div style="text-align:center;margin-bottom:18px"><h1 id="win">—</h1><p class="sub" id="winsub"></p></div>
+ <div style="text-align:center;margin-bottom:18px"><div id="trophy" aria-hidden="true">🏆</div><h1 id="win">—</h1><p class="sub" id="winsub"></p></div>
  <div class="podium" id="pod"></div>
  <div class="card" style="margin-top:20px"><h2 id="rt">ผลการจับ</h2><div class="rows" id="rows"></div></div>
  <div class="bar" style="justify-content:center;margin-top:18px"><button class="ghost" id="rst2" style="min-height:52px;padding:0 28px;font-size:18px">เริ่มใหม่ทั้งหมด</button><button class="main" id="again">แข่งใหม่</button></div>
@@ -505,9 +513,9 @@ function finish(){
   else{$('#winsub').textContent='รางวัลใหญ่สำหรับ 3 อันดับแรก';$('#rt').textContent='รางวัลของแต่ละคน';
    const big=S.gifts.slice(0,3),rest=S.restShuffled;assign=order.map((d,i)=>i<3?big[i]:rest[i-3])}
  }else{$('#winsub').textContent='ลำดับด้านล่างคือลำดับเลือกของขวัญ';$('#rt').textContent='ลำดับ';assign=order.map((_,i)=>'อันดับ '+(i+1))}
- const pod=[1,0,2].filter(i=>order[i]).map(i=>`<div class="pod" style="margin-top:${i===0?0:30}px;border-top-color:${i===0?'#F2B544':i===1?'#C9D3E3':'#C77B3D'}"><div class="hint">อันดับ ${i+1}</div><div class="big">${esc(order[i].name)}</div><div class="gift">${esc(assign[i])}</div></div>`).join('');
+ const pod=[1,0,2].filter(i=>order[i]).map(i=>`<div class="pod p${i+1}" style="margin-top:${i===0?0:30}px;border-top-color:${i===0?'#F2B544':i===1?'#C9D3E3':'#C77B3D'}"><div class="medal">${['🥇','🥈','🥉'][i]}</div><div class="hint">${i===0?'ชนะ! อันดับ 1':'อันดับ '+(i+1)}</div><div class="big">${esc(order[i].name)}</div><div class="gift">${esc(assign[i])}</div></div>`).join('');
  $('#pod').innerHTML=pod;
- $('#rows').innerHTML=order.map((d,i)=>`<div class="rrow"><span class="n" style="background:${i===0?'#F2B544':'#7F93B2'}">${i+1}</span><span class="dot" style="background:${d.color}"></span><span class="nm">${esc(d.name)}</span><span class="gf">${esc(assign[i])}</span></div>`).join('');
+ $('#rows').innerHTML=order.map((d,i)=>`<div class="rrow"><span class="n" style="background:${i===0?'#F2B544':'#7F93B2'}">${i===0?'🏆':i+1}</span><span class="dot" style="background:${d.color}"></span><span class="nm">${esc(d.name)}</span><span class="gf">${esc(assign[i])}</span></div>`).join('');
  const rows=[...document.querySelectorAll('.rrow')];
  // reveal from last place up for suspense
  rows.slice().reverse().forEach((r,k)=>setTimeout(()=>r.classList.add('show'),reduce?0:k*450));
@@ -522,8 +530,7 @@ $('#go').addEventListener('click',()=>{
  if(new Set(names).size!==names.length){err.textContent='มีชื่อซ้ำ กรุณาแก้ให้ไม่ซ้ำกัน';return}
  if(gifts.length&&gifts.length!==names.length){err.textContent='จำนวนของขวัญ ('+gifts.length+') ต้องเท่ากับจำนวนผู้เล่น ('+names.length+')';return}
  const mode=document.querySelector('input[name=mode]:checked').value;
- if(!gifts.length&&(mode==='pair'||mode==='grand')){err.textContent='โหมดนี้ต้องกรอกรายการของขวัญ';return}
- if(mode==='grand'&&gifts.length<3){err.textContent='โหมดรางวัลใหญ่ต้องมีของขวัญอย่างน้อย 3 ชิ้น';return}
+ if(mode==='grand'&&gifts.length&&gifts.length<3){err.textContent='โหมดรางวัลใหญ่ต้องมีของขวัญอย่างน้อย 3 ชิ้น';return}
  if(mode==='elim'){const colors={},wm=$('#chr').value==='worm',widx=$('#chr').value==='family'?famAssign(names):{};names.forEach((n,i)=>{if(widx[n]==null)widx[n]=i;colors[n]=wm?wormSpec(i).css:COLORS[i%COLORS.length]});E={remaining:names.slice(),picks:[],colors,widx,total:names.length};}
  else E=null;
  if($('#fs').checked)goFs(true);
