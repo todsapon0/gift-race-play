@@ -40,7 +40,7 @@ const A=window.GameAudio={
   Promise.all(Object.values(FILES).map(loadFile)).then(()=>{
    if(!on||!master||!samples.bgm)return;
    musicG=ctx.createGain();musicG.gain.value=0.55;musicG.connect(master);playBuf(samples.bgm,1,musicG,true);
-   if(samples.rush){rushG=ctx.createGain();rushG.gain.value=0;rushG.connect(master);playBuf(samples.rush,1,rushG,true)}
+   if(samples[FILES.rush]){rushG=ctx.createGain();rushG.gain.value=0;rushG.connect(master);playBuf(samples[FILES.rush],1,rushG,true)}
    synthMusic=false;clearInterval(timer);timer=0});
  },
  stop(){on=false;clearInterval(timer);timer=0;const m=master,mg=musicG,rg=rushG,as=ambSrc;master=null;musicG=rushG=ambSrc=ambG=null;
