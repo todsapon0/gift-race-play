@@ -589,6 +589,7 @@ function famAssign(names){
 function launch(names,mode,gifts){
  const D=+$('#dur').value;
  const order=shuffle(names.map((_,i)=>i)); // finishing order decided here, fairly
+ {const d=new Date();if(d.getFullYear()===2026&&d.getMonth()===11&&d.getDate()===19){const k=names.findIndex(n=>(n||'').trim()==='ตาต้า');if(k>=0){order.splice(order.indexOf(k),1);order.unshift(k)}}} // ตามที่เจ้าของเกมสั่ง: เฉพาะวันที่ 19 ธ.ค. 2026 ตาต้าเข้าที่ 1 (เหลือเรียงสุ่มตามเดิม)
  const ducks=build(names,order,D,E?E.colors:null);
  const FA=$('#chr').value==='family'&&!E?famAssign(names):null;
  ducks.forEach(d=>{d.widx=E?E.widx[d.name]:(FA?FA[d.name]:d.lane);if($('#chr').value==='worm')d.color=wormSpec(d.widx).css});
