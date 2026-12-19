@@ -1,0 +1,319 @@
+{
+  "version": 1,
+  "defaultMode": "existing-user-setting",
+  "modes": [
+    "2d",
+    "3d"
+  ],
+  "racePhaseBoundaries": [
+    0,
+    0.3,
+    0.6,
+    0.68,
+    1
+  ],
+  "canvas2d": {
+    "width": 1000,
+    "height": 440,
+    "backgroundWidth": 2000,
+    "backgroundHeight": 880
+  },
+  "coordinate3d": {
+    "up": "+Y",
+    "forward": "-Z",
+    "points": 601,
+    "laneWidth": 24
+  },
+  "maps": [
+    {
+      "id": "jungle",
+      "name": "ป่าผจญภัย",
+      "model": "assets/maps/jungle/track.glb",
+      "path": "assets/maps/jungle/track.path.json",
+      "background2d": "assets/maps/jungle/track-2d.png",
+      "preview2d": "assets/maps/jungle/preview-2d.jpg",
+      "preview3d": "assets/maps/jungle/preview-3d.jpg",
+      "skyTop": "#082c38",
+      "skyBottom": "#71c5a3",
+      "ambientAudio": "assets/audio/ambience-jungle.ogg",
+      "traps": [
+        {
+          "id": "whirlpool",
+          "name": "น้ำวน",
+          "u": 0.16,
+          "laneOffset": 0,
+          "radius": 5.0,
+          "triggerWindowU": 0.015,
+          "animation": "spin",
+          "visualReaction": "spin-and-wobble",
+          "visualDurationSec": 0.75,
+          "changesRaceProgress": false,
+          "model": "assets/maps/jungle/whirlpool.glb",
+          "sprite": "assets/maps/jungle/whirlpool.png",
+          "sfx": "assets/audio/trap-hit.ogg"
+        },
+        {
+          "id": "rolling_log",
+          "name": "ขอนไม้กลิ้ง",
+          "u": 0.44,
+          "laneOffset": 0,
+          "radius": 5.0,
+          "triggerWindowU": 0.015,
+          "animation": "roll",
+          "visualReaction": "duck-hop",
+          "visualDurationSec": 0.75,
+          "changesRaceProgress": false,
+          "model": "assets/maps/jungle/rolling_log.glb",
+          "sprite": "assets/maps/jungle/rolling_log.png",
+          "sfx": "assets/audio/trap-hit.ogg"
+        }
+      ]
+    },
+    {
+      "id": "waterpark",
+      "name": "สวนน้ำ",
+      "model": "assets/maps/waterpark/track.glb",
+      "path": "assets/maps/waterpark/track.path.json",
+      "background2d": "assets/maps/waterpark/track-2d.png",
+      "preview2d": "assets/maps/waterpark/preview-2d.jpg",
+      "preview3d": "assets/maps/waterpark/preview-3d.jpg",
+      "skyTop": "#244ea0",
+      "skyBottom": "#a9eaf4",
+      "ambientAudio": "assets/audio/ambience-waterpark.ogg",
+      "traps": [
+        {
+          "id": "water_jet",
+          "name": "น้ำพุแรงดัน",
+          "u": 0.2,
+          "laneOffset": 0,
+          "radius": 5.0,
+          "triggerWindowU": 0.015,
+          "animation": "pulse",
+          "visualReaction": "vertical-lift",
+          "visualDurationSec": 0.75,
+          "changesRaceProgress": false,
+          "model": "assets/maps/waterpark/water_jet.glb",
+          "sprite": "assets/maps/waterpark/water_jet.png",
+          "sfx": "assets/audio/trap-hit.ogg"
+        },
+        {
+          "id": "spinner",
+          "name": "กังหันน้ำ",
+          "u": 0.48,
+          "laneOffset": 0,
+          "radius": 5.0,
+          "triggerWindowU": 0.015,
+          "animation": "spin",
+          "visualReaction": "duck-hop",
+          "visualDurationSec": 0.75,
+          "changesRaceProgress": false,
+          "model": "assets/maps/waterpark/spinner.glb",
+          "sprite": "assets/maps/waterpark/spinner.png",
+          "sfx": "assets/audio/trap-hit.ogg"
+        }
+      ]
+    },
+    {
+      "id": "candy",
+      "name": "เมืองขนมหวาน",
+      "model": "assets/maps/candy/track.glb",
+      "path": "assets/maps/candy/track.path.json",
+      "background2d": "assets/maps/candy/track-2d.png",
+      "preview2d": "assets/maps/candy/preview-2d.jpg",
+      "preview3d": "assets/maps/candy/preview-3d.jpg",
+      "skyTop": "#542f84",
+      "skyBottom": "#ffc8cd",
+      "ambientAudio": "assets/audio/ambience-candy.ogg",
+      "traps": [
+        {
+          "id": "sticky_syrup",
+          "name": "บ่อไซรัป",
+          "u": 0.19,
+          "laneOffset": 0,
+          "radius": 5.0,
+          "triggerWindowU": 0.015,
+          "animation": "pulse",
+          "visualReaction": "stretch-and-recover",
+          "visualDurationSec": 0.75,
+          "changesRaceProgress": false,
+          "model": "assets/maps/candy/sticky_syrup.glb",
+          "sprite": "assets/maps/candy/sticky_syrup.png",
+          "sfx": "assets/audio/trap-hit.ogg"
+        },
+        {
+          "id": "candy_hammer",
+          "name": "ค้อนลูกกวาด",
+          "u": 0.5,
+          "laneOffset": 0,
+          "radius": 5.0,
+          "triggerWindowU": 0.015,
+          "animation": "swing",
+          "visualReaction": "duck-hop",
+          "visualDurationSec": 0.75,
+          "changesRaceProgress": false,
+          "model": "assets/maps/candy/candy_hammer.glb",
+          "sprite": "assets/maps/candy/candy_hammer.png",
+          "sfx": "assets/audio/trap-hit.ogg"
+        }
+      ]
+    },
+    {
+      "id": "space",
+      "name": "สนามอวกาศ",
+      "model": "assets/maps/space/track.glb",
+      "path": "assets/maps/space/track.path.json",
+      "background2d": "assets/maps/space/track-2d.png",
+      "preview2d": "assets/maps/space/preview-2d.jpg",
+      "preview3d": "assets/maps/space/preview-3d.jpg",
+      "skyTop": "#070925",
+      "skyBottom": "#283077",
+      "ambientAudio": "assets/audio/ambience-space.ogg",
+      "traps": [
+        {
+          "id": "gravity_well",
+          "name": "หลุมแรงโน้มถ่วง",
+          "u": 0.17,
+          "laneOffset": 0,
+          "radius": 5.0,
+          "triggerWindowU": 0.015,
+          "animation": "spin",
+          "visualReaction": "spin-and-wobble",
+          "visualDurationSec": 0.75,
+          "changesRaceProgress": false,
+          "model": "assets/maps/space/gravity_well.glb",
+          "sprite": "assets/maps/space/gravity_well.png",
+          "sfx": "assets/audio/trap-hit.ogg"
+        },
+        {
+          "id": "laser_gate",
+          "name": "ประตูเลเซอร์",
+          "u": 0.49,
+          "laneOffset": 0,
+          "radius": 5.0,
+          "triggerWindowU": 0.015,
+          "animation": "pulse",
+          "visualReaction": "flash-and-hop",
+          "visualDurationSec": 0.75,
+          "changesRaceProgress": false,
+          "model": "assets/maps/space/laser_gate.glb",
+          "sprite": "assets/maps/space/laser_gate.png",
+          "sfx": "assets/audio/trap-hit.ogg"
+        }
+      ]
+    },
+    {
+      "id": "dinosaur",
+      "name": "โลกไดโนเสาร์",
+      "model": "assets/maps/dinosaur/track.glb",
+      "path": "assets/maps/dinosaur/track.path.json",
+      "background2d": "assets/maps/dinosaur/track-2d.png",
+      "preview2d": "assets/maps/dinosaur/preview-2d.jpg",
+      "preview3d": "assets/maps/dinosaur/preview-3d.jpg",
+      "skyTop": "#532b3e",
+      "skyBottom": "#f2ae59",
+      "ambientAudio": "assets/audio/ambience-dinosaur.ogg",
+      "traps": [
+        {
+          "id": "mud_pool",
+          "name": "บ่อโคลน",
+          "u": 0.18,
+          "laneOffset": 0,
+          "radius": 5.0,
+          "triggerWindowU": 0.015,
+          "animation": "pulse",
+          "visualReaction": "stretch-and-recover",
+          "visualDurationSec": 0.75,
+          "changesRaceProgress": false,
+          "model": "assets/maps/dinosaur/mud_pool.glb",
+          "sprite": "assets/maps/dinosaur/mud_pool.png",
+          "sfx": "assets/audio/trap-hit.ogg"
+        },
+        {
+          "id": "falling_boulder",
+          "name": "หินตก",
+          "u": 0.51,
+          "laneOffset": 0,
+          "radius": 5.0,
+          "triggerWindowU": 0.015,
+          "animation": "bounce",
+          "visualReaction": "duck-hop",
+          "visualDurationSec": 0.75,
+          "changesRaceProgress": false,
+          "model": "assets/maps/dinosaur/falling_boulder.glb",
+          "sprite": "assets/maps/dinosaur/falling_boulder.png",
+          "sfx": "assets/audio/trap-hit.ogg"
+        }
+      ]
+    },
+    {
+      "id": "ocean",
+      "name": "โลกใต้ทะเล",
+      "model": "assets/maps/ocean/track.glb",
+      "path": "assets/maps/ocean/track.path.json",
+      "background2d": "assets/maps/ocean/track-2d.png",
+      "preview2d": "assets/maps/ocean/preview-2d.jpg",
+      "preview3d": "assets/maps/ocean/preview-3d.jpg",
+      "skyTop": "#061f50",
+      "skyBottom": "#1f9ba8",
+      "ambientAudio": "assets/audio/ambience-ocean.ogg",
+      "traps": [
+        {
+          "id": "bubble_burst",
+          "name": "ฟองน้ำพุ",
+          "u": 0.17,
+          "laneOffset": 0,
+          "radius": 5.0,
+          "triggerWindowU": 0.015,
+          "animation": "pulse",
+          "visualReaction": "vertical-lift",
+          "visualDurationSec": 0.75,
+          "changesRaceProgress": false,
+          "model": "assets/maps/ocean/bubble_burst.glb",
+          "sprite": "assets/maps/ocean/bubble_burst.png",
+          "sfx": "assets/audio/trap-hit.ogg"
+        },
+        {
+          "id": "kelp_snare",
+          "name": "สาหร่ายพัน",
+          "u": 0.47,
+          "laneOffset": 0,
+          "radius": 5.0,
+          "triggerWindowU": 0.015,
+          "animation": "swing",
+          "visualReaction": "sway-and-recover",
+          "visualDurationSec": 0.75,
+          "changesRaceProgress": false,
+          "model": "assets/maps/ocean/kelp_snare.glb",
+          "sprite": "assets/maps/ocean/kelp_snare.png",
+          "sfx": "assets/audio/trap-hit.ogg"
+        }
+      ]
+    }
+  ],
+  "audio": {
+    "music": {
+      "menu": "assets/audio/menu.ogg",
+      "race": "assets/audio/bgm.ogg",
+      "finalRush": "assets/audio/final-rush.ogg"
+    },
+    "sfx": {
+      "countdown": "assets/audio/countdown.ogg",
+      "start-horn": "assets/audio/start-horn.ogg",
+      "overtake": "assets/audio/overtake.ogg",
+      "leader-change": "assets/audio/leader-change.ogg",
+      "jump": "assets/audio/jump.ogg",
+      "trap-hit": "assets/audio/trap-hit.ogg",
+      "finish": "assets/audio/finish.ogg",
+      "crowd-cheer": "assets/audio/crowd-cheer.ogg",
+      "firework": "assets/audio/firework.ogg",
+      "winner": "assets/audio/winner.ogg"
+    },
+    "mixerBuses": [
+      "music",
+      "sfx",
+      "ambience",
+      "narration"
+    ],
+    "narration": "browser speech synthesis th-TH or text fallback; no recorded voice supplied"
+  }
+}
