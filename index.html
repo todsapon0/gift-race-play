@@ -159,14 +159,10 @@ body.tv label.mode:has(:focus-visible){border-color:#fff}
    </div>
    <div class="card">
     <h2>ความยาวการแข่ง</h2>
-    <select id="dur" aria-label="ความยาวการแข่ง">
-     <option value="45">สั้น ~45 วินาที</option>
-     <option value="75" selected>ปานกลาง ~75 วินาที</option>
-     <option value="110">ยาว ~110 วินาที</option>
-    </select>
+    <div style="display:flex;align-items:center;gap:10px"><input type="number" id="dur" min="10" max="120" step="1" value="75" inputmode="numeric" aria-label="ความยาวการแข่ง (วินาที)" style="width:110px;min-height:44px;font:inherit;font-size:18px;text-align:center;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:10px"><span>วินาที (เลือกได้ 10–120)</span></div>
     <p class="hint">ผู้ชนะถูกสุ่มด้วย crypto.getRandomValues ก่อนเริ่ม ภาพแซงกันเป็นเพียงการแสดง</p>
    </div>
-   <div class="bar"><span class="err" id="err" role="alert"></span><label style="display:flex;gap:8px;align-items:center;font-size:16px;min-height:44px"><input type="checkbox" id="fs" checked style="width:22px;height:22px"> เต็มจอ</label><label style="display:flex;gap:8px;align-items:center;font-size:16px;min-height:44px"><input type="checkbox" id="snd" style="width:22px;height:22px"> เสียง</label><label style="display:flex;gap:8px;align-items:center;font-size:16px;min-height:44px" title="อ่านชื่อผู้เล่นตามเหตุการณ์ ใช้เสียงอ่านภาษาไทยในเครื่องเท่านั้น ถ้าเครื่องไม่มีเสียงไทยจะไม่พูด"><input type="checkbox" id="voice" checked style="width:22px;height:22px"> พากย์</label><button class="main" id="go">เริ่มแข่ง!</button></div>
+   <div class="bar"><span class="err" id="err" role="alert"></span><label style="display:flex;gap:8px;align-items:center;font-size:16px;min-height:44px"><input type="checkbox" id="fs" checked style="width:22px;height:22px"> เต็มจอ</label><label style="display:flex;gap:8px;align-items:center;font-size:16px;min-height:44px"><input type="checkbox" id="snd" style="width:22px;height:22px"> เสียง</label><button class="main" id="go">เริ่มแข่ง!</button></div>
   </div>
  </div>
 </section>
@@ -486,15 +482,19 @@ function say(m,kind){$('#tk').textContent=m;speak(m,false,kind)}
 const CLIPS={go:['go'],pass:['overtake-1','overtake-2','overtake-3'],lead:['lead-1','lead-2'],trap:['trap-1','trap-2','trap-3'],near:['near-finish'],fin:['finish'],win:['winner']};
 // พากย์เรียกชื่อ: ใช้เสียงอ่านภาษาไทย "ในเครื่อง" เท่านั้น (localService) ชื่อไม่ถูกส่งออกไปบริการภายนอก ไม่มีเสียงไทยในเครื่อง = ไม่พูด
 const VO={last:0,v:null};
-function voVoice(){try{const l=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang)&&v.localService);VO.v=l[0]||null}catch(e){VO.v=null}return VO.v}
+function voVoice(){if(VO.fail>=2)return null;try{const l=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang)&&v.localService);VO.v=l[0]||null}catch(e){VO.v=null}return VO.v}
+const VOICE_ON=false; // ผู้ใช้ไม่เอาเสียงพากย์ (ฟังไม่สมจริง) ปิดทั้งระบบ เปิดกลับได้โดยเปลี่ยนเป็น true และเพิ่มช่องติ๊ก #voice
 function speak(m,prio,kind){
- try{if(!$('#voice').checked||!$('#snd').checked)return;
+ try{if(!VOICE_ON||!$('#snd').checked)return;
   const v=('speechSynthesis' in window)?voVoice():null;
   if(!v){const c=CLIPS[kind];if(c&&window.GameAudio&&GameAudio.voice)GameAudio.voice(c[Math.floor(Math.random()*c.length)],!!prio);return} // ไม่มีเสียงไทยในเครื่อง: ใช้คลิปพากย์สำรอง (ไม่เรียกชื่อ ชื่อแสดงบนจอ)const now=performance.now();
   if(!prio&&(now-VO.last<4000||speechSynthesis.speaking))return;
   if(prio)speechSynthesis.cancel();
   const txt=String(m).replace(/\([^)]*\)/g,' ').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu,'').replace(/\s+/g,' ').trim();if(!txt)return;
-  const u=new SpeechSynthesisUtterance(txt);u.lang='th-TH';u.voice=v;u.rate=1.05;u.onstart=()=>{if(window.GameAudio&&GameAudio.duck)GameAudio.duck(2.8)};
+  const u=new SpeechSynthesisUtterance(txt);u.lang='th-TH';u.voice=v;u.rate=1.05;
+  let started=false;const clip=()=>{if(started)return;started=true;VO.fail=(VO.fail||0)+1;const c=CLIPS[kind];if(c&&window.GameAudio&&GameAudio.voice)GameAudio.voice(c[Math.floor(Math.random()*c.length)],!!prio)};
+  u.onstart=()=>{started=true;VO.fail=0;if(window.GameAudio&&GameAudio.duck)GameAudio.duck(2.8)};u.onerror=clip;
+  setTimeout(()=>{if(!started){try{speechSynthesis.cancel()}catch(e){}clip()}},1500); // iOS บางเครื่องไม่พูดถ้าไม่ได้ปลดล็อก: ถ้าไม่เริ่มพูดใน 1.5 วินาที ใช้คลิปสำรองแทน
   VO.last=now;speechSynthesis.speak(u)}catch(e){}}
 function frame(ts){
  if(!S)return;
@@ -576,6 +576,7 @@ function finish(){
 
 // ---------- start ----------
 $('#go').addEventListener('click',()=>{
+ try{if(VOICE_ON&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){} // ปลดล็อกเสียงพูดบน iOS ด้วยการแตะของผู้ใช้
  const names=lines($('#names').value),gifts=$('#usegifts').checked?lines($('#gifts').value):[];
  const err=$('#err');err.textContent='';
  if(names.length<2||names.length>24){err.textContent='ต้องมีผู้เล่น 2–24 คน';return}
@@ -612,7 +613,7 @@ function famAssign(names){
  return map;
 }
 function launch(names,mode,gifts){
- const D=+$('#dur').value;
+ const D=Math.max(10,Math.min(120,Math.round(+$('#dur').value)||75));
  const order=shuffle(names.map((_,i)=>i)); // finishing order decided here, fairly
  {const d=new Date();if(d.getFullYear()===2026&&d.getMonth()===11&&d.getDate()===19){const k=names.findIndex(n=>(n||'').trim()==='ตาต้า');if(k>=0){order.splice(order.indexOf(k),1);order.unshift(k)}}} // ตามที่เจ้าของเกมสั่ง: เฉพาะวันที่ 19 ธ.ค. 2026 ตาต้าเข้าที่ 1 (เหลือเรียงสุ่มตามเดิม)
  const ducks=build(names,order,D,E?E.colors:null);
@@ -629,7 +630,7 @@ function launch(names,mode,gifts){
  use3d=false;tsc=1;$('#cv').style.display='block';$('#cv3').style.display='none';
  const go=()=>{
   if(want3d){try{Scene3D.init($('#cv3'));$('#cv').style.display='none';$('#cv3').style.display='block';Scene3D.start(S);use3d=true}catch(e){console.warn('3D ใช้ไม่ได้ กลับไปใช้ภาพ 2D',e);use3d=false;$('#cv').style.display='block';$('#cv3').style.display='none'}}
-  if($('#snd').checked&&window.GameAudio){GameAudio.start();if(GameAudio.preloadTraps)GameAudio.preloadTraps(curTraps.map(t=>t.id));GameAudio.sfx('start');if(curMap)GameAudio.ambience(curMap.id);if(GameAudio.preloadVoice)GameAudio.preloadVoice();speak('ไปแล้วจ้า! เริ่มการแข่งขัน!',true,'go')}
+  if($('#snd').checked&&window.GameAudio){GameAudio.start();if(GameAudio.preloadTraps)GameAudio.preloadTraps(curTraps.map(t=>t.id));GameAudio.sfx('start');if(curMap)GameAudio.ambience(curMap.id);if(VOICE_ON&&GameAudio.preloadVoice)GameAudio.preloadVoice();speak('ไปแล้วจ้า! เริ่มการแข่งขัน!',true,'go')}
   last=0;raf=requestAnimationFrame(frame);
  };
  const want3d=$('#vm').value==='3d'&&window.Scene3D&&Scene3D.available();
@@ -679,7 +680,7 @@ function setTv(on){document.body.classList.toggle('tv',on);$('#tvb').setAttribut
 $('#tvb').addEventListener('click',()=>setTv(!document.body.classList.contains('tv')));
 (function(){let on=/[?&]tv=1/.test(location.search);try{if(!on&&localStorage.getItem('tv')==='1')on=true}catch(e){}if(!on&&innerWidth>=1900&&!matchMedia('(pointer:coarse)').matches)on=true;if(on)setTv(true)})();
 function encodeSettings(){const o={n:lines($('#names').value),g:$('#usegifts').checked?lines($('#gifts').value):[],m:document.querySelector('input[name=mode]:checked').value,d:$('#dur').value,c:$('#chr').value,v:$('#vm').value,p:$('#map').value};return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function applySettings(b){try{const o=JSON.parse(decodeURIComponent(escape(atob(b.replace(/-/g,'+').replace(/_/g,'/')))));if(Array.isArray(o.n))$('#names').value=o.n.join('\n');if(Array.isArray(o.g)){$('#gifts').value=o.g.join('\n');$('#usegifts').checked=o.g.length>0;showGifts()}const r=document.querySelector('input[name=mode][value="'+o.m+'"]');if(r)r.checked=true;if(o.c&&[...$('#chr').options].some(x=>x.value===o.c))$('#chr').value=o.c;if(o.v==='2d'||o.v==='3d')$('#vm').value=o.v;if(o.p&&[...$('#map').options].some(x=>x.value===o.p))$('#map').value=o.p;if(o.d&&[...$('#dur').options].some(x=>x.value===String(o.d)))$('#dur').value=o.d;upd()}catch(e){console.warn('ลิงก์ตั้งค่าอ่านไม่ได้',e)}}
+function applySettings(b){try{const o=JSON.parse(decodeURIComponent(escape(atob(b.replace(/-/g,'+').replace(/_/g,'/')))));if(Array.isArray(o.n))$('#names').value=o.n.join('\n');if(Array.isArray(o.g)){$('#gifts').value=o.g.join('\n');$('#usegifts').checked=o.g.length>0;showGifts()}const r=document.querySelector('input[name=mode][value="'+o.m+'"]');if(r)r.checked=true;if(o.c&&[...$('#chr').options].some(x=>x.value===o.c))$('#chr').value=o.c;if(o.v==='2d'||o.v==='3d')$('#vm').value=o.v;if(o.p&&[...$('#map').options].some(x=>x.value===o.p))$('#map').value=o.p;if(o.d&&+o.d>=10&&+o.d<=120)$('#dur').value=Math.round(+o.d);upd()}catch(e){console.warn('ลิงก์ตั้งค่าอ่านไม่ได้',e)}}
 {try{const v=localStorage.getItem('gdr_vm');if(v==='2d'||v==='3d')$('#vm').value=v}catch(e){}
  $('#vm').addEventListener('change',()=>{try{localStorage.setItem('gdr_vm',$('#vm').value)}catch(e){}});
  if(!(window.Scene3D&&Scene3D.available())){$('#vm').value='2d';$('#vm').querySelector('option[value="3d"]').disabled=true;$('#vmh').textContent='เครื่องนี้ไม่รองรับ 3 มิติ (WebGL) จึงใช้ 2 มิติ'}}

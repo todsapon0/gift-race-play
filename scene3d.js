@@ -181,6 +181,8 @@ function updateCamera(S,arr,t,dt){
   if(camFrac<1)tg.pos.copy(tg.look).addScaledVector(tg.pos.clone().sub(tg.look),camFrac)}
  const k=1-Math.exp(-dt*(cs.mode==='intro'?1.5:1.8));
  cs.pos.lerp(tg.pos,k);cs.look.lerp(tg.look,k);cam.position.copy(cs.pos);cam.lookAt(cs.look);
+ // กันกล้องหลุดจากตัวนำ: ถ้าผู้นำออกนอกจอ/อยู่หลังกล้อง ให้กระชากกล้องไปตำแหน่งเป้าหมายทันที (กรณีเฟรมเรตต่ำหรือกระโดดข้ามเหว)
+ if(cs.mode!=='intro'){cam.updateMatrixWorld();const v=lp.clone().project(cam);if(v.z>1||Math.abs(v.x)>1.05||Math.abs(v.y)>1.05){cs.pos.copy(tg.pos);cs.look.copy(tg.look);cam.position.copy(cs.pos);cam.lookAt(cs.look)}}
  if(Math.abs(cam.fov-tg.fov)>0.1){cam.fov+=(tg.fov-cam.fov)*k;cam.updateProjectionMatrix()}
 }
 
