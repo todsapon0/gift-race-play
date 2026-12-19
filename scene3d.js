@@ -8,7 +8,7 @@
 const T=window.THREE;if(!T){window.Scene3D={available:()=>false};return}
 const L=400; // ความยาวสนาม
 let themeAlways=false,mats={},curChar='duck',R,scn,cam,sun,hemi,canvas,duckG=[],trackGrp,pathPts=[],assets={duck:null,fam:{},spr:{}},famList=[],famSpr=[],famAnc=[],famRun=[],mapCache={},curTrackObj=null,trapObjs=[],snow,fw=[],tex={},inited=false;
-const BIG3=1.4;let camN=0,camFrac=1,rc=new T.Raycaster(),q={dpr:1,shadows:true,fpsAcc:0,fpsN:0},cs={mode:'intro',until:0,pos:new T.Vector3(0,170,-120),look:new T.Vector3(0,20,-200)};
+const BIG3=1.4;let camN=0,camFrac=1,camCand=[1,0],rc=new T.Raycaster(),q={dpr:1,shadows:true,fpsAcc:0,fpsN:0},cs={mode:'intro',until:0,pos:new T.Vector3(0,170,-120),look:new T.Vector3(0,20,-200)};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 
 // ---------- เส้นทาง 3 มิติ ----------
@@ -169,9 +169,16 @@ function updateCamera(S,arr,t,dt){
  const tg=camTarget(S,arr,t,lp,tan,zone);
  // กล้องทะลุกำแพงหิน: ยิงรังสีจากจุดมองไปตำแหน่งกล้อง ถ้าชนฉาก ดึงกล้องเข้าใกล้ (ตรวจทุก 4 เฟรม)
  if(curTrackObj&&!API.noOcc&&cs.mode!=='intro'){
+  // ถ้ากล้องโดนหินบัง: ลองยกกล้องให้สูงขึ้นก่อน (ไม่ซูมเข้าใกล้) ถ้ายังบังอยู่ค่อยดึงเข้าแบบเบา ๆ
   const dir=tmpA.copy(tg.pos).sub(tg.look),dist=dir.length();
-  if((camN++%4)===0&&dist>1){rc.set(tg.look,dir.clone().normalize());rc.far=dist;const h=rc.intersectObject(curTrackObj,true);camFrac=h.length&&h[0].distance<dist-0.3?Math.max(0.3,(h[0].distance-1.2)/dist):1}
-  if(camFrac<1)tg.pos.copy(tg.look).addScaledVector(dir,camFrac)}
+  if((camN++%6)===0&&dist>1){
+   const cands=[[1,0],[1,0.8],[0.75,1.4]];let chosen=null,fb=1;
+   for(const c of cands){const p=tmpB.copy(tg.look).addScaledVector(dir,c[0]);p.y+=dist*c[1];const d2=p.clone().sub(tg.look),L2=d2.length();
+    rc.set(tg.look,d2.normalize());rc.far=L2;const h=rc.intersectObject(curTrackObj,true).filter(x=>x.distance>4); // ข้ามจุดชนใกล้ตัวที่มอง (รังสีเริ่มใต้ผิวพื้น ไม่ใช่หินบัง)
+    if(!(h.length&&h[0].distance<L2-0.3)){chosen=c;break}else if(c===cands[0])fb=Math.max(0.55,(h[0].distance-1.2)/L2)}
+   camCand=chosen||cands[0];camFrac=chosen?1:fb}
+  const c=camCand;tg.pos.copy(tg.look).addScaledVector(dir,c[0]);tg.pos.y+=dist*c[1];
+  if(camFrac<1)tg.pos.copy(tg.look).addScaledVector(tg.pos.clone().sub(tg.look),camFrac)}
  const k=1-Math.exp(-dt*(cs.mode==='intro'?1.5:1.8));
  cs.pos.lerp(tg.pos,k);cs.look.lerp(tg.look,k);cam.position.copy(cs.pos);cam.lookAt(cs.look);
  if(Math.abs(cam.fov-tg.fov)>0.1){cam.fov+=(tg.fov-cam.fov)*k;cam.updateProjectionMatrix()}

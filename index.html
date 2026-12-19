@@ -60,7 +60,7 @@ li.first .n{background:var(--gold)}
 .rrow .nm{flex:1 1 120px;font-size:18px} .rrow .gf{color:var(--gold);font-weight:600}
 :fullscreen{background:var(--bg);overflow:auto}:fullscreen .wrap{max-width:none;padding:16px 24px}
 .tvb{min-height:44px}
-body.fsm{overflow:hidden;background:#000}
+body.fsm.racing{overflow:hidden;background:#000}
 body.fsm #race{position:fixed;inset:0;z-index:40;background:#000;margin:0;padding:0}
 body.fsm #race>.bar{position:absolute;top:10px;left:14px;right:14px;z-index:5;margin:0;text-shadow:0 1px 4px #000}
 body.fsm #race>.bar h2{font-size:20px}
@@ -275,8 +275,10 @@ function build(names,order,D,colorOf){
  return ducks;
 }
 function prog(d,t){
+ // เส้นชัยที่วาดไว้อยู่ที่ 0.965 ของเส้นทาง: ให้แต่ละคนถึงเส้นพอดีที่เวลา d.T (ลำดับถึงเส้น = ลำดับที่สุ่มไว้) แล้วไหลต่อไปจนสุดทาง
+ const F=0.965;if(t>d.T)return F+(1-F)*Math.min(1,(t-d.T)/1.2);
  const s=Math.min(1,Math.max(0,t/d.T)),N=d.tab.length-1,x=s*N,i=Math.min(N-1,Math.floor(x));
- return d.tab[i]+(d.tab[i+1]-d.tab[i])*(x-i);
+ return (d.tab[i]+(d.tab[i+1]-d.tab[i])*(x-i))*F;
 }
 
 // ---------- สนามเลือกได้ + กับดัก (ภาพ/เสียงเท่านั้น ไม่แตะ prog/order) ----------
@@ -536,7 +538,7 @@ function finish(){
  if(use3d)Scene3D.stop();if(window.GameAudio){GameAudio.sfx('winner');GameAudio.sfx('crowd');GameAudio.stop()}
  try{if(wl){wl.release();wl=null}}catch(e){}
  setTimeout(()=>$('#again').focus({preventScroll:true}),100);
- $('#race').style.display='none';$('#result').style.display='block';
+ $('#race').style.display='none';$('#result').style.display='block';document.body.classList.remove('racing');scrollTo(0,0);
  if(S.mode==='elim'){winPic(S.ducks[S.order[0]]);elimFinish();return}
  const order=S.order.map(id=>S.ducks[id]);winPic(order[0]);
  $('#win').textContent=order[0].name+' เข้าเส้นชัยเป็นคนแรก!';
@@ -604,7 +606,7 @@ function launch(names,mode,gifts){
  const pair=shuffle(gifts);const pairMap={};names.forEach((_,i)=>pairMap[i]=pair[i]);
  S={char:$('#chr').value,t:0,D,speed:1,ducks,order,mode,gifts,pair:pairMap,restShuffled:shuffle(gifts.slice(3)),zoneSaid:''};
  lastRank=[];evT=0;last=0;
- $('#setup').style.display='none';$('#race').style.display='block';$('#result').style.display='none';
+ $('#setup').style.display='none';$('#race').style.display='block';$('#result').style.display='none';document.body.classList.add('racing');
 
  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{wl=l},()=>{})}catch(e){}
  $('#skip').focus({preventScroll:true});
@@ -647,7 +649,7 @@ function goFs(on){const d=document,el=d.documentElement,req=el.requestFullscreen
  else{try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(e){}pseudoFs(false)}}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('pfs'))pseudoFs(false)});
 document.addEventListener('fullscreenchange',syncFs);document.addEventListener('webkitfullscreenchange',syncFs);
-function resetAll(){cancelAnimationFrame(raf);try{if(wl){wl.release();wl=null}}catch(e){}if(window.Scene3D&&use3d){try{Scene3D.stop()}catch(e){}}S=null;E=null;$('#again').textContent='แข่งใหม่';$('#race').style.display='none';$('#result').style.display='none';$('#setup').style.display='block';scrollTo(0,0);setTimeout(()=>$('#go').focus({preventScroll:true}),50)}
+function resetAll(){cancelAnimationFrame(raf);try{if(wl){wl.release();wl=null}}catch(e){}if(window.Scene3D&&use3d){try{Scene3D.stop()}catch(e){}}S=null;E=null;$('#again').textContent='แข่งใหม่';$('#race').style.display='none';$('#result').style.display='none';$('#setup').style.display='block';document.body.classList.remove('racing');scrollTo(0,0);setTimeout(()=>$('#go').focus({preventScroll:true}),50)}
 let rstT=0;$('#rst').addEventListener('click',()=>{if(!rstT){$('#rst').textContent='กดอีกครั้งเพื่อยืนยัน';rstT=setTimeout(()=>{rstT=0;$('#rst').textContent='เริ่มใหม่'},3000);return}clearTimeout(rstT);rstT=0;$('#rst').textContent='เริ่มใหม่';resetAll()});
 $('#rst2').addEventListener('click',resetAll);
 $('#fsb').addEventListener('click',()=>goFs(!isFs()));
