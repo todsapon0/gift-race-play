@@ -358,7 +358,7 @@ function checkTraps(arr,t){
    if(pp<tr.u&&o.p>=tr.u&&Math.abs(trapLane(d,n)-(tr.laneOffset||0))<=tr.radius){
     d.react={t0:t,dur:Math.max(tr.visualDurationSec||0.75,FX[tr.id]?0.9:0),kind:tr.visualReaction,fx:FX[tr.id]?tr.id:null};
     if(window.GameAudio){if(FX[tr.id]&&GameAudio.trapSfx)GameAudio.trapSfx(tr.id);else GameAudio.sfx('trap')}
-    if(arr.indexOf(o)<3&&t-evT>1.5){say('😱 '+d.name+' '+(FX[tr.id]&&FX[tr.id].message?FX[tr.id].message:'ตกใจ! โดน'+tr.name)+' ('+(arr.indexOf(o)+1===1?'ผู้นำ':'อันดับ '+(arr.indexOf(o)+1))+')');evT=t}
+    if(arr.indexOf(o)<3&&t-evT>1.5){say('😱 '+d.name+' '+(FX[tr.id]&&FX[tr.id].message?FX[tr.id].message:'ตกใจ! โดน'+tr.name)+' ('+(arr.indexOf(o)+1===1?'ผู้นำ':'อันดับ '+(arr.indexOf(o)+1))+')','trap');evT=t}
    }})});
 }
 function drawExtra(kind,x,y,t){
@@ -482,13 +482,15 @@ function duck(x,y,ang,col,name,t,mode,lead,ch,rx,idx){
 // ---------- race loop ----------
 let raf=0,last=0,lastRank=[],evT=0,use3d=false,tsc=1,assetsP=null;
 function onPass(k){if(use3d)Scene3D.event('pass');if(window.GameAudio)GameAudio.sfx(k||'pass')}
-function say(m){$('#tk').textContent=m;speak(m,false)}
+function say(m,kind){$('#tk').textContent=m;speak(m,false,kind)}
+const CLIPS={go:['go'],pass:['overtake-1','overtake-2','overtake-3'],lead:['lead-1','lead-2'],trap:['trap-1','trap-2','trap-3'],near:['near-finish'],fin:['finish'],win:['winner']};
 // พากย์เรียกชื่อ: ใช้เสียงอ่านภาษาไทย "ในเครื่อง" เท่านั้น (localService) ชื่อไม่ถูกส่งออกไปบริการภายนอก ไม่มีเสียงไทยในเครื่อง = ไม่พูด
 const VO={last:0,v:null};
 function voVoice(){try{const l=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang)&&v.localService);VO.v=l[0]||null}catch(e){VO.v=null}return VO.v}
-function speak(m,prio){
- try{if(!('speechSynthesis' in window)||!$('#voice').checked||!$('#snd').checked)return;
-  const v=voVoice();if(!v)return;const now=performance.now();
+function speak(m,prio,kind){
+ try{if(!$('#voice').checked||!$('#snd').checked)return;
+  const v=('speechSynthesis' in window)?voVoice():null;
+  if(!v){const c=CLIPS[kind];if(c&&window.GameAudio&&GameAudio.voice)GameAudio.voice(c[Math.floor(Math.random()*c.length)],!!prio);return} // ไม่มีเสียงไทยในเครื่อง: ใช้คลิปพากย์สำรอง (ไม่เรียกชื่อ ชื่อแสดงบนจอ)const now=performance.now();
   if(!prio&&(now-VO.last<4000||speechSynthesis.speaking))return;
   if(prio)speechSynthesis.cancel();
   const txt=String(m).replace(/\([^)]*\)/g,' ').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu,'').replace(/\s+/g,' ').trim();if(!txt)return;
@@ -524,15 +526,15 @@ function draw(rdt){
  // events
  const ids=arr.map(o=>o.d.id);
  if(lastRank.length&&t-evT>1.2){
-  if(ids[0]!==lastRank[0]){say((t>S.D*0.85?'⚡ ช่วงสุดท้าย! ':'🔥 ')+S.ducks[ids[0]].name+' แซงขึ้นนำเป็นที่ 1!');evT=t;onPass('lead')}
+  if(ids[0]!==lastRank[0]){say((t>S.D*0.85?'⚡ ช่วงสุดท้าย! ':'🔥 ')+S.ducks[ids[0]].name+' แซงขึ้นนำเป็นที่ 1!','lead');evT=t;onPass('lead')}
   else{
-   for(let i=0;i<ids.length;i++){const was=lastRank.indexOf(ids[i]);if(was-i>=2){say(S.ducks[ids[i]].name+' พุ่งแซง '+(was-i)+' คน ขึ้นมาอันดับ '+(i+1)+'!');evT=t;onPass();break}}
+   for(let i=0;i<ids.length;i++){const was=lastRank.indexOf(ids[i]);if(was-i>=2){say(S.ducks[ids[i]].name+' พุ่งแซง '+(was-i)+' คน ขึ้นมาอันดับ '+(i+1)+'!','pass');evT=t;onPass();break}}
   }
  }
  if(!lastRank.length||Math.floor(t*2)%2===0)lastRank=ids;
  const lz=track(arr[0].p).zone;
  if(window.GameAudio){GameAudio.intensity(0.15+0.85*Math.min(1,arr[0].p/0.95));if(S.audZone!==lz){S.audZone=lz;GameAudio.zone(lz);if(lz==='กระโดด')GameAudio.sfx('jump')}if(!S.audFin&&arr.some(o=>o.done)){S.audFin=1;GameAudio.sfx('finish')}}
- if(!S.nearSaid&&arr[0].p>=0.9&&!arr[0].done){S.nearSaid=1;const m=S.ducks[arr[0].d.id].name+' ใกล้ถึงเส้นชัยแล้ว!';$('#tk').textContent=m;speak(m,true);evT=t}
+ if(!S.nearSaid&&arr[0].p>=0.9&&!arr[0].done){S.nearSaid=1;const m=S.ducks[arr[0].d.id].name+' ใกล้ถึงเส้นชัยแล้ว!';$('#tk').textContent=m;speak(m,true,'near');evT=t}
  if(t-evT>3&&S.zoneSaid!==lz){S.zoneSaid=lz;say({'น้ำ':'ทุกตัวกำลังว่ายน้ำ','ภูเขา':'เริ่มปีนภูเขาแล้ว!','กระโดด':'กระโดดข้ามเหวขึ้นฟ้า!','ฟ้า':'ลอยเหนือเมฆ ใกล้เส้นชัยแล้ว!'}[lz]);evT=t}
 }
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -547,7 +549,7 @@ function winPic(d){ // รูปผู้ชนะสำหรับหน้า
 }
 function finish(){
  cancelAnimationFrame(raf);
- try{if(S&&S.order)speak('ยินดีด้วย '+S.ducks[S.order[0]].name+' ผู้ชนะของเรา!',true)}catch(e){}
+ try{if(S&&S.order)speak('ยินดีด้วย '+S.ducks[S.order[0]].name+' ผู้ชนะของเรา!',true,'win')}catch(e){}
  if(use3d)Scene3D.stop();if(window.GameAudio){GameAudio.sfx('winner');GameAudio.sfx('crowd');GameAudio.stop()}
  try{if(wl){wl.release();wl=null}}catch(e){}
  setTimeout(()=>$('#again').focus({preventScroll:true}),100);
@@ -627,7 +629,7 @@ function launch(names,mode,gifts){
  use3d=false;tsc=1;$('#cv').style.display='block';$('#cv3').style.display='none';
  const go=()=>{
   if(want3d){try{Scene3D.init($('#cv3'));$('#cv').style.display='none';$('#cv3').style.display='block';Scene3D.start(S);use3d=true}catch(e){console.warn('3D ใช้ไม่ได้ กลับไปใช้ภาพ 2D',e);use3d=false;$('#cv').style.display='block';$('#cv3').style.display='none'}}
-  if($('#snd').checked&&window.GameAudio){GameAudio.start();if(GameAudio.preloadTraps)GameAudio.preloadTraps(curTraps.map(t=>t.id));GameAudio.sfx('start');if(curMap)GameAudio.ambience(curMap.id);speak('ไปแล้วจ้า! เริ่มการแข่งขัน!',true)}
+  if($('#snd').checked&&window.GameAudio){GameAudio.start();if(GameAudio.preloadTraps)GameAudio.preloadTraps(curTraps.map(t=>t.id));GameAudio.sfx('start');if(curMap)GameAudio.ambience(curMap.id);if(GameAudio.preloadVoice)GameAudio.preloadVoice();speak('ไปแล้วจ้า! เริ่มการแข่งขัน!',true,'go')}
   last=0;raf=requestAnimationFrame(frame);
  };
  const want3d=$('#vm').value==='3d'&&window.Scene3D&&Scene3D.available();
