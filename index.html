@@ -45,6 +45,7 @@ li.first .n{background:var(--gold)}
 .podium{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:flex-end}
 .pod{flex:1 1 220px;max-width:320px;background:var(--card);border-radius:20px 20px 0 0;padding:20px;text-align:center;border-top:6px solid var(--gold)}
 .pod .big{font-size:24px;font-weight:700}
+#winpic{display:flex;justify-content:center;margin:6px 0 4px}#winpic img{height:clamp(150px,34vw,230px);width:auto;max-width:90%;object-fit:contain;filter:drop-shadow(0 6px 18px rgba(242,181,68,.6))}
 #trophy{font-size:clamp(72px,18vw,120px);line-height:1;filter:drop-shadow(0 6px 18px rgba(242,181,68,.55));animation:trophy 1.6s ease-in-out infinite alternate}
 @keyframes trophy{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-8px) rotate(4deg)}}
 #win{font-size:clamp(30px,7vw,52px);color:#F2B544;margin-top:6px}
@@ -183,7 +184,7 @@ body.tv label.mode:has(:focus-visible){border-color:#fff}
 </section>
 
 <section id="result">
- <div style="text-align:center;margin-bottom:18px"><div id="trophy" aria-hidden="true">🏆</div><h1 id="win">—</h1><p class="sub" id="winsub"></p></div>
+ <div style="text-align:center;margin-bottom:18px"><div id="trophy" aria-hidden="true">🏆</div><div id="winpic"></div><h1 id="win">—</h1><p class="sub" id="winsub"></p></div>
  <div class="podium" id="pod"></div>
  <div class="card" style="margin-top:20px"><h2 id="rt">ผลการจับ</h2><div class="rows" id="rows"></div></div>
  <div class="bar" style="justify-content:center;margin-top:18px"><button class="ghost" id="rst2" style="min-height:52px;padding:0 28px;font-size:18px">เริ่มใหม่ทั้งหมด</button><button class="main" id="again">แข่งใหม่</button></div>
@@ -242,7 +243,7 @@ $('#usegifts').addEventListener('change',showGifts);
 $('#names').addEventListener('input',upd);$('#gifts').addEventListener('input',upd);
 
 let S=null,E=null; // state / elimination progress
-const cv=$('#cv'),ctx=cv.getContext('2d'),W=1000,H=560;
+const cv=$('#cv');let ctx=cv.getContext('2d');const W=1000,H=560;
 
 // ---------- track geometry (u in 0..1 -> {x,y,ang,zone}) ----------
 const WY=0.74*H;
@@ -523,14 +524,21 @@ function draw(rdt){
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
 // ---------- result ----------
+function winPic(d){ // รูปผู้ชนะสำหรับหน้าสรุปผล: ครอบครัว=ภาพการ์ดของคนนั้น, ฉบับอื่น=ตัวที่เขาใช้แข่ง
+ const el=$('#winpic');el.innerHTML='';if(!d)return;
+ try{const c=document.createElement('canvas');c.width=400;c.height=400;const x=c.getContext('2d');
+  if(S.char==='family'){const f=FAM[(d.widx||0)%FAM.length],im=FAMIMG[f.id];if(!im)return;const sc=Math.min(400/im.width,400/im.height);x.drawImage(im,(400-im.width*sc)/2,(400-im.height*sc)/2,im.width*sc,im.height*sc)}
+  else{const keep=ctx;ctx=x;try{x.translate(250,340);x.scale(5.2,5.2);body2d(S.char||'duck',d.color,d.widx!=null?d.widx:d.lane,0.3)}finally{ctx=keep}}
+  const im=document.createElement('img');im.alt='ผู้ชนะ: '+d.name;im.src=c.toDataURL();el.appendChild(im)}catch(e){}
+}
 function finish(){
  cancelAnimationFrame(raf);
  if(use3d)Scene3D.stop();if(window.GameAudio){GameAudio.sfx('winner');GameAudio.sfx('crowd');GameAudio.stop()}
  try{if(wl){wl.release();wl=null}}catch(e){}
  setTimeout(()=>$('#again').focus({preventScroll:true}),100);
  $('#race').style.display='none';$('#result').style.display='block';
- if(S.mode==='elim'){elimFinish();return}
- const order=S.order.map(id=>S.ducks[id]);
+ if(S.mode==='elim'){winPic(S.ducks[S.order[0]]);elimFinish();return}
+ const order=S.order.map(id=>S.ducks[id]);winPic(order[0]);
  $('#win').textContent=order[0].name+' เข้าเส้นชัยเป็นคนแรก!';
  const mode=S.mode,hasG=S.gifts.length>0;
  let assign=new Array(order.length).fill('');

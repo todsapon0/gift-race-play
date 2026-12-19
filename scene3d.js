@@ -146,7 +146,9 @@ function camTarget(S,arr,t,leaderPos,tan,zone,ahead){
  let pos=new T.Vector3(),look=new T.Vector3(),fov=55;
  const back=tmpB.set(-tan.x,0,-tan.z).normalize();
  if(cs.mode==='intro'){pos.set(70,150,-L*0.42);look.set(0,25,-L*0.42)}
- else if(cs.mode==='finish'){const f=P(0.965);pos.set(f.x+10,f.y+4,f.z+30);look.copy(leaderPos).add(new T.Vector3(0,2,0));fov=40}
+ else if(cs.mode==='finish'){ // มุมด้านข้างตั้งฉากกับเส้นชัย: เส้นชัยเป็นเส้นตั้งกลางจอ เห็นทุกคนวิ่งผ่านเส้น
+  const f=P(0.965),g=P(0.969),tx=g.x-f.x,tz=g.z-f.z,tl=Math.hypot(tx,tz)||1,sx=-tz/tl,sz=tx/tl;
+  pos.set(f.x+sx*52,f.y+12,f.z+sz*52);look.set(f.x,f.y+2,f.z);fov=55}
  else if(cs.mode==='jump'){pos.copy(leaderPos).add(new T.Vector3(46,16,8));look.copy(leaderPos).add(new T.Vector3(0,4,-14));fov=60}
  else if(cs.mode==='side'){pos.copy(pack).add(new T.Vector3(-34,10,0));look.copy(pack).add(new T.Vector3(0,2,-6))}
  else if(cs.mode==='low'){pos.copy(leaderPos).add(back.clone().multiplyScalar(24)).add(new T.Vector3(4,5,0));look.copy(leaderPos).add(new T.Vector3(0,3,0).addScaledVector(back,-18));fov=68}
