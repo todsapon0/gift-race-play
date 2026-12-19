@@ -7,7 +7,7 @@
 'use strict';
 const T=window.THREE;if(!T){window.Scene3D={available:()=>false};return}
 const L=400; // ความยาวสนาม
-let themeAlways=false,mats={},curChar='duck',R,scn,cam,sun,hemi,canvas,duckG=[],trackGrp,pathPts=[],assets={duck:null,fam:{},spr:{}},famList=[],famSpr=[],famAnc=[],mapCache={},curTrackObj=null,trapObjs=[],snow,fw=[],tex={},inited=false;
+let themeAlways=false,mats={},curChar='duck',R,scn,cam,sun,hemi,canvas,duckG=[],trackGrp,pathPts=[],assets={duck:null,fam:{},spr:{}},famList=[],famSpr=[],famAnc=[],famRun=[],mapCache={},curTrackObj=null,trapObjs=[],snow,fw=[],tex={},inited=false;
 const BIG3=1.4;let camN=0,camFrac=1,rc=new T.Raycaster(),q={dpr:1,shadows:true,fpsAcc:0,fpsN:0},cs={mode:'intro',until:0,pos:new T.Vector3(0,170,-120),look:new T.Vector3(0,20,-200)};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 
@@ -125,7 +125,8 @@ function makeDuck(d){
   if(assets.duck.animations.length){const mx=new T.AnimationMixer(inner);holder.userData.mixer=mx;holder.userData.acts={};assets.duck.animations.forEach(c=>{holder.userData.acts[c.name]=mx.clipAction(c)})}}
  else if(curChar==='family'&&famSpr.length&&assets.spr[famSpr[(d.widx||0)%famSpr.length]]){ // ใช้ภาพ 2D แบบเดียวกับการ์ด ติดป้ายหันหากล้อง
   const k=(d.widx||0)%famSpr.length,an=famAnc[k]||[0.5,0.98];
-  const sm=new T.SpriteMaterial({map:assets.spr[famSpr[k]],transparent:true,alphaTest:0.04,depthWrite:false});
+  let mp=assets.spr[famSpr[k]];if(famRun[k]){mp=mp.clone();mp.needsUpdate=true;mp.repeat.set(0.25,0.5);mp.offset.set(0,0.5);holder.userData.run=famRun[k]}
+  const sm=new T.SpriteMaterial({map:mp,transparent:true,alphaTest:0.04,depthWrite:false});
   const sp=new T.Sprite(sm);sp.center.set(an[0],1-an[1]);sp.scale.set(13,13,1);inner=new T.Group();inner.add(sp);holder.userData.isSpr=true}
  else if((curChar==='family'||curChar==='worm')&&famList.length&&assets.fam[famList[(d.widx||0)%famList.length]]){
   const g=assets.fam[famList[(d.widx||0)%famList.length]];inner=g.scene.clone(true);
@@ -236,7 +237,7 @@ const API=window.Scene3D={
   const p1=assets.duckTried?Promise.resolve():load('assets/models/duck.glb').then(g=>{assets.duckTried=true;assets.duck=g});
   const c=mapCache[key]||(mapCache[key]={});
   famList=famIds||[];const pf=famList.map(u=>assets.fam[u]?Promise.resolve():load(u).then(g=>{if(g)assets.fam[u]=g}));
-  famSpr=(sprites&&sprites.urls)||[];famAnc=(sprites&&sprites.anchors)||[];
+  famSpr=(sprites&&sprites.urls)||[];famAnc=(sprites&&sprites.anchors)||[];famRun=(sprites&&sprites.runs)||[];
   const tl=new T.TextureLoader();famSpr.forEach(u=>{if(!assets.spr[u])pf.push(new Promise(res=>tl.load(u,t=>{t.encoding=T.sRGBEncoding;assets.spr[u]=t;res()},undefined,()=>res())))});
   const p2=(c.path||!useGlb)?Promise.resolve():fetch(pUrl).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.points&&j.points.length>10)c.path=j.points}).catch(()=>{});
   const p3=(c.glb||!useGlb)?Promise.resolve():load(mUrl).then(g=>{if(g)c.glb=g});
@@ -295,7 +296,7 @@ const API=window.Scene3D={
    g.rotation.y=Math.atan2(tan.x,tan.z);
    const sg=g.userData.inner.userData.segs;if(sg){const ph=t*7+g.userData.inner.userData.phase;sg.forEach(o=>{const w=Math.sin(ph-o.k*0.9),l=Math.max(0,w);o.m.position.y=o.y0+(o.k>0?l*0.9:0);if(!o.dot)o.m.position.z=-o.k*1.26+w*0.18})}
    g.rotation.z=0;const rx=window.__react&&window.__react(o.d,t);if(rx){g.position.y+=rx.hop*1.6;g.rotation.y+=rx.spin;g.rotation.z=rx.wob;g.scale.setScalar(rx.sc*BIG3)}else g.scale.setScalar(BIG3);
-   if(g.userData.isSpr){const sp=g.userData.inner.children[0],dc=g.position.distanceTo(cam.position),f=Math.max(0.15,Math.min(1,(dc-6)/22));const ph=t*9+o.d.lane*1.7,sn=Math.sin(ph),sq=1-Math.abs(sn)*0.07;sp.scale.set(13*f/sq*0.97,13*f*sq,1);sp.material.rotation=sn*0.09;sp.position.y=Math.abs(sn)*(zone==='น้ำ'?0.5:1.2);sp.material.opacity=Math.max(0,Math.min(1,(dc-4)/8))} // ตัวที่ผ่านใกล้กล้องจะหดและจาง ไม่บังจอ
+   if(g.userData.isSpr){const sp=g.userData.inner.children[0],dc=g.position.distanceTo(cam.position),f=Math.max(0.15,Math.min(1,(dc-6)/22));const rn=g.userData.run;if(rn){const fr=Math.floor(t*rn[1]+o.d.lane*3)%rn[0];sp.material.map.offset.set((fr%4)*0.25,0.5-Math.floor(fr/4)*0.5);sp.scale.set(13*f,13*f,1)}else{const ph=t*9+o.d.lane*1.7,sn=Math.sin(ph),sq=1-Math.abs(sn)*0.07;sp.scale.set(13*f/sq*0.97,13*f*sq,1);sp.material.rotation=sn*0.09;sp.position.y=Math.abs(sn)*(zone==='น้ำ'?0.5:1.2)}sp.material.opacity=Math.max(0,Math.min(1,(dc-4)/8))} // ตัวที่ผ่านใกล้กล้องจะหดและจาง ไม่บังจอ
    {let ex=g.userData.ex;if(rx){if(!ex){ex=g.userData.ex=makeEx();g.add(ex)}ex.visible=true;const pop=Math.min(1,rx.k*7);ex.scale.set(4*pop,3*pop,1);ex.position.set(0,8+rx.hop*1.6,0)}else if(ex)ex.visible=false}
    {const D=window.__FXD;let fs=g.userData.fxs;
     if(rx&&rx.fx&&D&&D.img[rx.fx]){const e=D.spec[rx.fx],im=D.img[rx.fx],f=Math.min(e.frames-1,Math.floor(rx.k*e.frames));

@@ -297,10 +297,10 @@ const THEMES={
 let TH=TH0;
 function loadImg(u){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u})}
 function setTheme(k){curTheme=THEMES[k]||null;TH=curTheme?Object.assign({},TH0,curTheme):TH0}
-let FAMIMG={},WORMS=Array.from({length:24},(_,i)=>({id:'worm'+String(i+1).padStart(2,'0')}));
+let FAMIMG={},FAMRUN={},WORMS=Array.from({length:24},(_,i)=>({id:'worm'+String(i+1).padStart(2,'0')}));
 function prepChars(){
  const c=$('#chr').value;
- if(c==='family')return famJson().then(j=>{if(Array.isArray(j)&&j.length)FAM=j;return Promise.all(FAM.filter(f=>f.sprite).map(f=>FAMIMG[f.id]?0:loadImg(U(f.sprite)).then(i=>{FAMIMG[f.id]=i})))}).catch(()=>{});
+ if(c==='family')return famJson().then(j=>{if(Array.isArray(j)&&j.length)FAM=j;return Promise.all(FAM.filter(f=>f.sprite).map(f=>FAMIMG[f.id]?0:loadImg(U(f.sprite)).then(i=>{FAMIMG[f.id]=i}).then(()=>f.run?loadImg(U(f.run)).then(r=>{FAMRUN[f.id]=r}).catch(()=>{}):0)))}).catch(()=>{});
  if(c==='worm'&&$('#vm').value==='3d')return fetch('assets/models/worms/worms.json').then(r=>r.ok?r.json():null).then(j=>{if(Array.isArray(j)&&j.length)WORMS=j}).catch(()=>{});
  return Promise.resolve();
 }
@@ -416,7 +416,7 @@ function body2d(ch,col,idx,t){
  const eye=(x,y,r)=>{ctx.fillStyle='#0E1B2E';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()};
  if(ch==='family'){
   const f=FAM[(idx||0)%FAM.length],im=FAMIMG[f.id];
-  if(im){const S=54,a=f.spriteAnchor||[0.5,0.98],ph=t*9+(idx||0)*1.7,sn=Math.sin(ph),b=Math.abs(sn)*4.5,sq=1-Math.abs(sn)*0.07,rot=Math.sin(ph)*0.09;ctx.save();if(f.spriteFacing===-1)ctx.scale(-1,1);ctx.translate(0,-b);ctx.rotate(rot);ctx.scale(1/sq*0.97+0.03,sq);ctx.drawImage(im,-S*a[0],-S*a[1],S,S);ctx.restore();return}
+  if(im){const S=54,rn=FAMRUN[f.id];if(rn&&f.runFrames){const a=f.spriteAnchor||[0.5,0.98],fr=Math.floor(t*(f.runFps||10)+(idx||0)*3)%f.runFrames,cw=rn.width/4,ch=rn.height/2;ctx.save();if(f.spriteFacing===-1)ctx.scale(-1,1);ctx.drawImage(rn,(fr%4)*cw,Math.floor(fr/4)*ch,cw,ch,-S*a[0],-S*a[1],S,S);ctx.restore();return}a=f.spriteAnchor||[0.5,0.98],ph=t*9+(idx||0)*1.7,sn=Math.sin(ph),b=Math.abs(sn)*4.5,sq=1-Math.abs(sn)*0.07,rot=Math.sin(ph)*0.09;ctx.save();if(f.spriteFacing===-1)ctx.scale(-1,1);ctx.translate(0,-b);ctx.rotate(rot);ctx.scale(1/sq*0.97+0.03,sq);ctx.drawImage(im,-S*a[0],-S*a[1],S,S);ctx.restore();return}
   const C=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()},E=(x,y,rx,ry)=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()},b=Math.abs(Math.sin(t*8))*1.5;
   const rider=(x,y,shirt)=>{ctx.fillStyle=shirt;ctx.fillRect(x-3.5,y,7,8);ctx.fillStyle='#f1c6a0';C(x,y-3,4)};
   if(f.id==='spider'){ctx.strokeStyle='#2a1a10';ctx.lineWidth=1.8;for(let i=0;i<4;i++){const a=-6+i*5;ctx.beginPath();ctx.moveTo(a,-8);ctx.lineTo(a-6,-1+Math.sin(t*10+i)*1.5);ctx.stroke();ctx.beginPath();ctx.moveTo(a+4,-8);ctx.lineTo(a+10,-1+Math.cos(t*10+i)*1.5);ctx.stroke()}ctx.fillStyle='#4a3022';E(0,-10-b,13,8);E(11,-11-b,6,5);rider(0,-26-b,'#4aa3ff')}
@@ -607,7 +607,7 @@ function launch(names,mode,gifts){
   last=0;raf=requestAnimationFrame(frame);
  };
  const want3d=$('#vm').value==='3d'&&window.Scene3D&&Scene3D.available();
- prepMap().catch(()=>{}).then(()=>{if(want3d){try{Scene3D.init($('#cv3'));Scene3D.loadAssets(curMap,EXTRA,curTheme,$('#chr').value==='family'?FAM.map(f=>U('assets/models/racers/'+f.id+'.glb')):[],$('#chr').value==='family'?{urls:FAM.map(f=>f.sprite?U(f.sprite):''),anchors:FAM.map(f=>f.spriteAnchor||[0.5,0.98])}:null).then(go,go)}catch(e){go()}}else go()});
+ prepMap().catch(()=>{}).then(()=>{if(want3d){try{Scene3D.init($('#cv3'));Scene3D.loadAssets(curMap,EXTRA,curTheme,$('#chr').value==='family'?FAM.map(f=>U('assets/models/racers/'+f.id+'.glb')):[],$('#chr').value==='family'?{urls:FAM.map(f=>f.run?U(f.run):f.sprite?U(f.sprite):''),runs:FAM.map(f=>f.run?[f.runFrames||8,f.runFps||10]:null),anchors:FAM.map(f=>f.spriteAnchor||[0.5,0.98])}:null).then(go,go)}catch(e){go()}}else go()});
 }
 function elimFinish(){
  const winner=S.ducks[S.order[0]];
