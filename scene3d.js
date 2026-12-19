@@ -142,10 +142,10 @@ function camTarget(S,arr,t,leaderPos,tan,zone,ahead){
  const back=tmpB.set(-tan.x,0,-tan.z).normalize();
  if(cs.mode==='intro'){pos.set(70,150,-L*0.42);look.set(0,25,-L*0.42)}
  else if(cs.mode==='finish'){const f=P(0.965);pos.set(f.x+10,f.y+4,f.z+30);look.copy(leaderPos).add(new T.Vector3(0,2,0));fov=40}
- else if(cs.mode==='jump'){pos.copy(leaderPos).add(new T.Vector3(34,12,6));look.copy(leaderPos).add(new T.Vector3(0,4,-14));fov=60}
- else if(cs.mode==='side'){pos.copy(pack).add(new T.Vector3(-22,6,0));look.copy(pack).add(new T.Vector3(0,2,-6))}
- else if(cs.mode==='low'){pos.copy(leaderPos).add(back.clone().multiplyScalar(14)).add(new T.Vector3(3,1.5,0));look.copy(leaderPos).add(new T.Vector3(0,3,0).addScaledVector(back,-18));fov=68}
- else {pos.copy(leaderPos).add(back.clone().multiplyScalar(20)).add(new T.Vector3(5,8,0));look.copy(leaderPos).add(new T.Vector3(0,1,0).addScaledVector(back,-2))}
+ else if(cs.mode==='jump'){pos.copy(leaderPos).add(new T.Vector3(46,16,8));look.copy(leaderPos).add(new T.Vector3(0,4,-14));fov=60}
+ else if(cs.mode==='side'){pos.copy(pack).add(new T.Vector3(-34,10,0));look.copy(pack).add(new T.Vector3(0,2,-6))}
+ else if(cs.mode==='low'){pos.copy(leaderPos).add(back.clone().multiplyScalar(24)).add(new T.Vector3(4,5,0));look.copy(leaderPos).add(new T.Vector3(0,3,0).addScaledVector(back,-18));fov=68}
+ else {pos.copy(leaderPos).add(back.clone().multiplyScalar(30)).add(new T.Vector3(4,24,0));look.copy(leaderPos).add(new T.Vector3(0,1,0).addScaledVector(back,-2))}
  return {pos,look,fov};
 }
 function updateCamera(S,arr,t,dt){
@@ -155,13 +155,13 @@ function updateCamera(S,arr,t,dt){
  else if(cs.mode!=='finish'&&cs.mode!=='intro'){
   if(zone==='กระโดด'&&cs.mode!=='jump'){cs.mode='jump';cs.until=t+3.2}
   else if(cs.forced&&t<cs.forcedUntil){cs.mode='side'}
-  else if(t>cs.until&&cs.mode!=='jump'||(cs.mode==='jump'&&t>cs.until)){const opts=['chase','low','chase','side'];cs.mode=opts[Math.floor(Math.random()*opts.length)];cs.until=t+4+Math.random()*3}
+  else if(t>cs.until&&cs.mode!=='jump'||(cs.mode==='jump'&&t>cs.until)){const opts=['chase','chase','side'];cs.mode=opts[Math.floor(Math.random()*opts.length)];cs.until=t+4+Math.random()*3}
  }
  const tg=camTarget(S,arr,t,lp,tan,zone);
  // กล้องทะลุกำแพงหิน: ยิงรังสีจากจุดมองไปตำแหน่งกล้อง ถ้าชนฉาก ดึงกล้องเข้าใกล้ (ตรวจทุก 4 เฟรม)
  if(curTrackObj&&!API.noOcc&&cs.mode!=='intro'){
   const dir=tmpA.copy(tg.pos).sub(tg.look),dist=dir.length();
-  if((camN++%4)===0&&dist>1){rc.set(tg.look,dir.clone().normalize());rc.far=dist;const h=rc.intersectObject(curTrackObj,true);camFrac=h.length&&h[0].distance<dist-0.3?Math.max(0.12,(h[0].distance-1.2)/dist):1}
+  if((camN++%4)===0&&dist>1){rc.set(tg.look,dir.clone().normalize());rc.far=dist;const h=rc.intersectObject(curTrackObj,true);camFrac=h.length&&h[0].distance<dist-0.3?Math.max(0.3,(h[0].distance-1.2)/dist):1}
   if(camFrac<1)tg.pos.copy(tg.look).addScaledVector(dir,camFrac)}
  const k=1-Math.exp(-dt*(cs.mode==='intro'?1.5:2.6));
  cs.pos.lerp(tg.pos,k);cs.look.lerp(tg.look,k);cam.position.copy(cs.pos);cam.lookAt(cs.look);

@@ -67,6 +67,13 @@ body.fsm #race .ticker{position:absolute;left:16px;right:16px;bottom:16px;z-inde
 body.fsm #race .row>.col+.col{position:absolute;bottom:84px;right:14px;top:auto;left:auto;width:260px;height:auto;max-height:44vh;z-index:5}
 body.fsm #race .row>.col+.col .card{background:rgba(14,27,46,.78);padding:12px}
 body.fsm #race ol.rank{max-height:calc(44vh - 70px)}
+@media (max-height:520px) and (orientation:landscape){
+ body.fsm #race>.bar{top:6px}body.fsm #race>.bar h2{font-size:15px}body.fsm #race>.bar .ghost{min-height:34px;padding:0 10px;font-size:13px}
+ body.fsm #race .row>.col+.col{bottom:56px;right:8px;width:150px;max-height:34vh}
+ body.fsm #race .row>.col+.col .card{padding:6px 8px}body.fsm #race .row>.col+.col h2{font-size:13px;margin-bottom:4px}
+ body.fsm #race ol.rank{max-height:calc(34vh - 34px)}body.fsm #race ol.rank li{font-size:12px;padding:2px 6px;min-height:0;gap:6px}body.fsm #race ol.rank li .n{width:18px;height:18px;font-size:10px}body.fsm #race ol.rank li .dot{width:10px;height:10px}
+ body.fsm #race .ticker{left:8px;right:8px;bottom:6px;font-size:14px;padding:6px 10px;min-height:0}
+}
 body.fsm.tv .wrap{zoom:1}
 body.fsm.tv #race>.bar,body.fsm.tv #race .ticker,body.fsm.tv #race .row>.col+.col{zoom:1.3}
 body.pfs header{display:none}body.pfs .wrap{max-width:none;padding:12px 16px}
@@ -135,12 +142,12 @@ body.tv label.mode:has(:focus-visible){border-color:#fff}
    </div>
    <div class="card">
     <h2>โหมดภาพ</h2>
-    <select id="vm" aria-label="โหมดภาพ 2 มิติหรือ 3 มิติ"><option value="2d" selected>2 มิติ (เบา เสถียร เหมาะกับทีวีและมือถือ)</option><option value="3d">3 มิติ (สวยกว่า ใช้เครื่องแรงกว่า)</option></select>
+    <select id="vm" aria-label="โหมดภาพ 2 มิติหรือ 3 มิติ"><option value="2d" selected>2 มิติ (เบา เสถียร เหมาะกับทีวีและมือถือ)</option><option value="3d">3 มิติ (ทดลอง ยังไม่สวย ใช้เครื่องแรงกว่า)</option></select>
     <p class="hint" id="vmh">ถ้า 3 มิติใช้ไม่ได้บนเครื่องนี้ เกมจะกลับไปใช้ 2 มิติให้เอง</p>
    </div>
    <div class="card">
     <h2>สนามแข่ง</h2>
-    <select id="map" aria-label="สนามแข่ง"><option value="orig" selected>สนามเดิม (กลางคืน น้ำ-ภูเขา-ฟ้า)</option><option value="jungle">ป่าผจญภัย</option><option value="waterpark">สวนน้ำ</option><option value="candy">เมืองขนมหวาน</option><option value="space">สนามอวกาศ</option><option value="dinosaur">โลกไดโนเสาร์</option><option value="ocean">โลกใต้ทะเล</option><option value="th_desert">ทะเลทรายพระอาทิตย์ตก</option><option value="th_lava">ภูเขาไฟลาวา</option><option value="th_ice">แดนน้ำแข็งแสงเหนือ</option><option value="th_sakura">สวนซากุระยามเย็น</option><option value="rand">สุ่มสนาม</option></select>
+    <select id="map" aria-label="สนามแข่ง"><option value="rand6" selected>สุ่ม 1 ใน 6 สนามธีม (ค่าเริ่มต้น)</option><option value="orig">สนามเดิม (กลางคืน น้ำ-ภูเขา-ฟ้า)</option><option value="jungle">ป่าผจญภัย</option><option value="waterpark">สวนน้ำ</option><option value="candy">เมืองขนมหวาน</option><option value="space">สนามอวกาศ</option><option value="dinosaur">โลกไดโนเสาร์</option><option value="ocean">โลกใต้ทะเล</option><option value="th_desert">ทะเลทรายพระอาทิตย์ตก</option><option value="th_lava">ภูเขาไฟลาวา</option><option value="th_ice">แดนน้ำแข็งแสงเหนือ</option><option value="th_sakura">สวนซากุระยามเย็น</option><option value="rand">สุ่มสนาม</option></select>
     <p class="hint">ทุกสนามมีกับดัก 4–6 จุด ใครโดนจะตกใจ (ภาพและเสียงเท่านั้น) ไม่มีผลต่ออันดับและการสุ่มของขวัญ</p>
    </div>
    <div class="card">
@@ -298,6 +305,7 @@ function prepMap0(){
  return getMan.then(m=>{
   if(!m||!m.maps)return;
   let id=sel;
+  if(sel==='rand6'){const ids=m.maps.map(x=>x.id);id=ids[Math.floor(rnd()*ids.length)]}
   if(sel==='rand'){const ids=m.maps.map(x=>x.id).concat(Object.keys(THEMES).map(k=>'th_'+k));id=ids[Math.floor(rnd()*ids.length)]}
   if(id.startsWith('th_')){setTheme(id.slice(3));return}
   curMap=m.maps.find(x=>x.id===id)||null;if(!curMap)return;
@@ -580,7 +588,7 @@ function launch(names,mode,gifts){
   last=0;raf=requestAnimationFrame(frame);
  };
  const want3d=$('#vm').value==='3d'&&window.Scene3D&&Scene3D.available();
- prepMap().catch(()=>{}).then(()=>{if(want3d){try{Scene3D.init($('#cv3'));Scene3D.loadAssets(curMap,EXTRA,curTheme,$('#chr').value==='family'?FAM.map(f=>U('assets/models/racers/'+f.id+'.glb')):$('#chr').value==='worm'?WORMS.map(w=>'assets/models/worms/'+w.id+'.glb'):[]).then(go,go)}catch(e){go()}}else go()});
+ prepMap().catch(()=>{}).then(()=>{if(want3d){try{Scene3D.init($('#cv3'));Scene3D.loadAssets(curMap,EXTRA,curTheme,$('#chr').value==='family'?FAM.map(f=>U('assets/models/racers/'+f.id+'.glb')):[]).then(go,go)}catch(e){go()}}else go()});
 }
 function elimFinish(){
  const winner=S.ducks[S.order[0]];
