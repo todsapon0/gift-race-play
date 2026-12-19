@@ -416,7 +416,7 @@ function body2d(ch,col,idx,t){
  const eye=(x,y,r)=>{ctx.fillStyle='#0E1B2E';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()};
  if(ch==='family'){
   const f=FAM[(idx||0)%FAM.length],im=FAMIMG[f.id];
-  if(im){const S=54,a=f.spriteAnchor||[0.5,0.98],b=Math.abs(Math.sin(t*8))*1.5;ctx.save();if(f.spriteFacing===-1)ctx.scale(-1,1);ctx.drawImage(im,-S*a[0],-S*a[1]-b,S,S);ctx.restore();return}
+  if(im){const S=54,a=f.spriteAnchor||[0.5,0.98],ph=t*9+(idx||0)*1.7,sn=Math.sin(ph),b=Math.abs(sn)*4.5,sq=1-Math.abs(sn)*0.07,rot=Math.sin(ph)*0.09;ctx.save();if(f.spriteFacing===-1)ctx.scale(-1,1);ctx.translate(0,-b);ctx.rotate(rot);ctx.scale(1/sq*0.97+0.03,sq);ctx.drawImage(im,-S*a[0],-S*a[1],S,S);ctx.restore();return}
   const C=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()},E=(x,y,rx,ry)=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()},b=Math.abs(Math.sin(t*8))*1.5;
   const rider=(x,y,shirt)=>{ctx.fillStyle=shirt;ctx.fillRect(x-3.5,y,7,8);ctx.fillStyle='#f1c6a0';C(x,y-3,4)};
   if(f.id==='spider'){ctx.strokeStyle='#2a1a10';ctx.lineWidth=1.8;for(let i=0;i<4;i++){const a=-6+i*5;ctx.beginPath();ctx.moveTo(a,-8);ctx.lineTo(a-6,-1+Math.sin(t*10+i)*1.5);ctx.stroke();ctx.beginPath();ctx.moveTo(a+4,-8);ctx.lineTo(a+10,-1+Math.cos(t*10+i)*1.5);ctx.stroke()}ctx.fillStyle='#4a3022';E(0,-10-b,13,8);E(11,-11-b,6,5);rider(0,-26-b,'#4aa3ff')}
