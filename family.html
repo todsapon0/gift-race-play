@@ -588,7 +588,7 @@ function launch(names,mode,gifts){
   last=0;raf=requestAnimationFrame(frame);
  };
  const want3d=$('#vm').value==='3d'&&window.Scene3D&&Scene3D.available();
- prepMap().catch(()=>{}).then(()=>{if(want3d){try{Scene3D.init($('#cv3'));Scene3D.loadAssets(curMap,EXTRA,curTheme,$('#chr').value==='family'?FAM.map(f=>U('assets/models/racers/'+f.id+'.glb')):[]).then(go,go)}catch(e){go()}}else go()});
+ prepMap().catch(()=>{}).then(()=>{if(want3d){try{Scene3D.init($('#cv3'));Scene3D.loadAssets(curMap,EXTRA,curTheme,$('#chr').value==='family'?FAM.map(f=>U('assets/models/racers/'+f.id+'.glb')):[],$('#chr').value==='family'?{urls:FAM.map(f=>f.sprite?U(f.sprite):''),anchors:FAM.map(f=>f.spriteAnchor||[0.5,0.98])}:null).then(go,go)}catch(e){go()}}else go()});
 }
 function elimFinish(){
  const winner=S.ducks[S.order[0]];

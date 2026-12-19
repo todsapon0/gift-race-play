@@ -7,7 +7,7 @@
 'use strict';
 const T=window.THREE;if(!T){window.Scene3D={available:()=>false};return}
 const L=400; // ความยาวสนาม
-let themeAlways=false,mats={},curChar='duck',R,scn,cam,sun,hemi,canvas,duckG=[],trackGrp,pathPts=[],assets={duck:null,fam:{}},famList=[],mapCache={},curTrackObj=null,trapObjs=[],snow,fw=[],tex={},inited=false;
+let themeAlways=false,mats={},curChar='duck',R,scn,cam,sun,hemi,canvas,duckG=[],trackGrp,pathPts=[],assets={duck:null,fam:{},spr:{}},famList=[],famSpr=[],famAnc=[],mapCache={},curTrackObj=null,trapObjs=[],snow,fw=[],tex={},inited=false;
 const BIG3=1.4;let camN=0,camFrac=1,rc=new T.Raycaster(),q={dpr:1,shadows:true,fpsAcc:0,fpsN:0},cs={mode:'intro',until:0,pos:new T.Vector3(0,170,-120),look:new T.Vector3(0,20,-200)};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 
@@ -123,6 +123,10 @@ function makeDuck(d){
  const holder=new T.Group();let inner;
  if(assets.duck&&curChar==='duck'){inner=assets.duck.scene.clone(true);inner.traverse(o=>{if(o.isMesh&&o.material&&o.material.name==='DuckBody'){o.material=o.material.clone();o.material.color.set(d.color)}});
   if(assets.duck.animations.length){const mx=new T.AnimationMixer(inner);holder.userData.mixer=mx;holder.userData.acts={};assets.duck.animations.forEach(c=>{holder.userData.acts[c.name]=mx.clipAction(c)})}}
+ else if(curChar==='family'&&famSpr.length&&assets.spr[famSpr[(d.widx||0)%famSpr.length]]){ // ใช้ภาพ 2D แบบเดียวกับการ์ด ติดป้ายหันหากล้อง
+  const k=(d.widx||0)%famSpr.length,an=famAnc[k]||[0.5,0.98];
+  const sm=new T.SpriteMaterial({map:assets.spr[famSpr[k]],transparent:true,alphaTest:0.04,depthWrite:false});
+  const sp=new T.Sprite(sm);sp.center.set(an[0],1-an[1]);sp.scale.set(11,11,1);inner=new T.Group();inner.add(sp);holder.userData.isSpr=true}
  else if((curChar==='family'||curChar==='worm')&&famList.length&&assets.fam[famList[(d.widx||0)%famList.length]]){
   const g=assets.fam[famList[(d.widx||0)%famList.length]];inner=g.scene.clone(true);
   inner.updateMatrixWorld(true);const bx=new T.Box3().setFromObject(inner),sz=bx.getSize(new T.Vector3()),ext=Math.max(sz.x,sz.y,sz.z)||1,sc=(curChar==='worm'?6.5:5)/ext;
@@ -131,7 +135,7 @@ function makeDuck(d){
   inner=wrap}
  else inner=(curChar==='worm'||curChar==='family')?placeholderWorm(d):placeholderDuck(d.color,curChar);
  holder.add(inner);holder.userData.inner=inner;
- const sp=nameSprite(d.name,d.color);sp.position.y=5;holder.add(sp);scn.add(holder);return holder;
+ const sp=nameSprite(d.name,d.color);sp.position.y=holder.userData.isSpr?12:5;holder.add(sp);scn.add(holder);return holder;
 }
 
 // ---------- กล้อง ----------
@@ -223,13 +227,15 @@ const API=window.Scene3D={
   buildPath();buildTrack();initSplash();
   q.dpr=Math.min(window.devicePixelRatio||1,1.5);inited=true;return true;
  },
- loadAssets(map,extras,theme,famIds){ // map = รายการจาก assets/maps/manifest.json หรือ null = สนามเดิม; โหลดเฉพาะสนามที่เลือก
+ loadAssets(map,extras,theme,famIds,sprites){ // map = รายการจาก assets/maps/manifest.json หรือ null = สนามเดิม; โหลดเฉพาะสนามที่เลือก
   if(!T.GLTFLoader)return Promise.resolve();const ld=new T.GLTFLoader();
   const useGlb=!theme,key=map?map.id:'orig',mUrl=map?map.model:'assets/models/track.glb',pUrl=map?map.path:'assets/models/track.path.json';
   const load=u=>new Promise(res=>ld.load(u,g=>res(g),undefined,()=>res(null)));
   const p1=assets.duckTried?Promise.resolve():load('assets/models/duck.glb').then(g=>{assets.duckTried=true;assets.duck=g});
   const c=mapCache[key]||(mapCache[key]={});
   famList=famIds||[];const pf=famList.map(u=>assets.fam[u]?Promise.resolve():load(u).then(g=>{if(g)assets.fam[u]=g}));
+  famSpr=(sprites&&sprites.urls)||[];famAnc=(sprites&&sprites.anchors)||[];
+  const tl=new T.TextureLoader();famSpr.forEach(u=>{if(!assets.spr[u])pf.push(new Promise(res=>tl.load(u,t=>{t.encoding=T.sRGBEncoding;assets.spr[u]=t;res()},undefined,()=>res())))});
   const p2=(c.path||!useGlb)?Promise.resolve():fetch(pUrl).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.points&&j.points.length>10)c.path=j.points}).catch(()=>{});
   const p3=(c.glb||!useGlb)?Promise.resolve():load(mUrl).then(g=>{if(g)c.glb=g});
   const traps=(map&&map.traps||[]).map(t=>c['t_'+t.id]?Promise.resolve():load(t.model).then(g=>{if(g)c['t_'+t.id]=g}));
