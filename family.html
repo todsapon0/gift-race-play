@@ -110,6 +110,8 @@ body.tv label.mode:has(:focus-visible){border-color:#fff}
    </div>
    <div class="card">
     <h2>ของขวัญ</h2>
+    <label style="display:flex;gap:10px;align-items:center;font-size:18px;min-height:48px;margin-bottom:8px"><input type="checkbox" id="usegifts" style="width:26px;height:26px"> ใช้ของขวัญด้วย (ไม่ติ๊ก = แสดงแค่ลำดับ)</label>
+    <div id="giftbox" style="display:none">
     <textarea id="gifts" aria-label="รายการของขวัญ หนึ่งชิ้นต่อบรรทัด">กระเช้าปีใหม่
 บัตรกำนัล 500
 หูฟังบลูทูธ
@@ -118,7 +120,8 @@ body.tv label.mode:has(:focus-visible){border-color:#fff}
 ชุดชา-กาแฟ
 พัดลมพกพา
 ของขวัญลึกลับ</textarea>
-    <p class="hint"><span id="gc">8</span> ชิ้น · ต้องเท่ากับจำนวนผู้เล่น (ถ้าเว้นว่างจะใช้โหมดลำดับล้วน)</p>
+    <p class="hint"><span id="gc">8</span> ชิ้น · ต้องเท่ากับจำนวนผู้เล่น</p>
+    </div>
    </div>
   </div>
   <div class="col">
@@ -231,6 +234,8 @@ function fmt(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function upd(){$('#pc').textContent=lines($('#names').value).length;$('#gc').textContent=lines($('#gifts').value).length}
+function showGifts(){$('#giftbox').style.display=$('#usegifts').checked?'block':'none'}
+$('#usegifts').addEventListener('change',showGifts);
 $('#names').addEventListener('input',upd);$('#gifts').addEventListener('input',upd);
 
 let S=null,E=null; // state / elimination progress
@@ -532,7 +537,7 @@ function finish(){
 
 // ---------- start ----------
 $('#go').addEventListener('click',()=>{
- const names=lines($('#names').value),gifts=lines($('#gifts').value);
+ const names=lines($('#names').value),gifts=$('#usegifts').checked?lines($('#gifts').value):[];
  const err=$('#err');err.textContent='';
  if(names.length<2||names.length>24){err.textContent='ต้องมีผู้เล่น 2–24 คน';return}
  if(new Set(names).size!==names.length){err.textContent='มีชื่อซ้ำ กรุณาแก้ให้ไม่ซ้ำกัน';return}
@@ -633,8 +638,8 @@ let wl=null;
 function setTv(on){document.body.classList.toggle('tv',on);$('#tvb').setAttribute('aria-pressed',on);$('#tvb').textContent=on?'โหมดทีวี: เปิด':'โหมดทีวี';try{localStorage.setItem('tv',on?'1':'0')}catch(e){}if(on&&$('#setup').style.display!=='none')setTimeout(()=>$('#go').focus(),50)}
 $('#tvb').addEventListener('click',()=>setTv(!document.body.classList.contains('tv')));
 (function(){let on=/[?&]tv=1/.test(location.search);try{if(!on&&localStorage.getItem('tv')==='1')on=true}catch(e){}if(!on&&innerWidth>=1900&&!matchMedia('(pointer:coarse)').matches)on=true;if(on)setTv(true)})();
-function encodeSettings(){const o={n:lines($('#names').value),g:lines($('#gifts').value),m:document.querySelector('input[name=mode]:checked').value,d:$('#dur').value,c:$('#chr').value,v:$('#vm').value,p:$('#map').value};return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-function applySettings(b){try{const o=JSON.parse(decodeURIComponent(escape(atob(b.replace(/-/g,'+').replace(/_/g,'/')))));if(Array.isArray(o.n))$('#names').value=o.n.join('\n');if(Array.isArray(o.g))$('#gifts').value=o.g.join('\n');const r=document.querySelector('input[name=mode][value="'+o.m+'"]');if(r)r.checked=true;if(o.c&&[...$('#chr').options].some(x=>x.value===o.c))$('#chr').value=o.c;if(o.v==='2d'||o.v==='3d')$('#vm').value=o.v;if(o.p&&[...$('#map').options].some(x=>x.value===o.p))$('#map').value=o.p;if(o.d&&[...$('#dur').options].some(x=>x.value===String(o.d)))$('#dur').value=o.d;upd()}catch(e){console.warn('ลิงก์ตั้งค่าอ่านไม่ได้',e)}}
+function encodeSettings(){const o={n:lines($('#names').value),g:$('#usegifts').checked?lines($('#gifts').value):[],m:document.querySelector('input[name=mode]:checked').value,d:$('#dur').value,c:$('#chr').value,v:$('#vm').value,p:$('#map').value};return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function applySettings(b){try{const o=JSON.parse(decodeURIComponent(escape(atob(b.replace(/-/g,'+').replace(/_/g,'/')))));if(Array.isArray(o.n))$('#names').value=o.n.join('\n');if(Array.isArray(o.g)){$('#gifts').value=o.g.join('\n');$('#usegifts').checked=o.g.length>0;showGifts()}const r=document.querySelector('input[name=mode][value="'+o.m+'"]');if(r)r.checked=true;if(o.c&&[...$('#chr').options].some(x=>x.value===o.c))$('#chr').value=o.c;if(o.v==='2d'||o.v==='3d')$('#vm').value=o.v;if(o.p&&[...$('#map').options].some(x=>x.value===o.p))$('#map').value=o.p;if(o.d&&[...$('#dur').options].some(x=>x.value===String(o.d)))$('#dur').value=o.d;upd()}catch(e){console.warn('ลิงก์ตั้งค่าอ่านไม่ได้',e)}}
 {try{const v=localStorage.getItem('gdr_vm');if(v==='2d'||v==='3d')$('#vm').value=v}catch(e){}
  $('#vm').addEventListener('change',()=>{try{localStorage.setItem('gdr_vm',$('#vm').value)}catch(e){}});
  if(!(window.Scene3D&&Scene3D.available())){$('#vm').value='2d';$('#vm').querySelector('option[value="3d"]').disabled=true;$('#vmh').textContent='เครื่องนี้ไม่รองรับ 3 มิติ (WebGL) จึงใช้ 2 มิติ'}}
