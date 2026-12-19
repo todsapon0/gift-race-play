@@ -43,6 +43,7 @@ const A=window.GameAudio={
    if(samples[FILES.rush]){rushG=ctx.createGain();rushG.gain.value=0;rushG.connect(master);playBuf(samples[FILES.rush],1,rushG,true)}
    synthMusic=false;clearInterval(timer);timer=0});
  },
+ duck(sec){if(!on||!master)return;const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(0.28,t+0.15);master.gain.linearRampToValueAtTime(0.7,t+(sec||2.5))}, // ลดเพลงชั่วคราวตอนพากย์
  stop(){on=false;clearInterval(timer);timer=0;const m=master,mg=musicG,rg=rushG,as=ambSrc;master=null;musicG=rushG=ambSrc=ambG=null;
   if(m){const t=ctx.currentTime;m.gain.setValueAtTime(m.gain.value,t);m.gain.linearRampToValueAtTime(0,t+3);setTimeout(()=>{try{m.disconnect()}catch(e){}if(as)try{as.s.stop()}catch(e){}},3200)}},
  ambience(id){if(!on||!id)return;const n='ambience-'+id;loadFile(n).then(()=>{if(!on||!master||!samples[n]||ambSrc)return;ambG=ctx.createGain();ambG.gain.value=0.35;ambG.connect(master);ambSrc=playBuf(samples[n],1,ambG,true);ambOn=true;if(water)water.gain.value=0;if(wind)wind.gain.value=0})},

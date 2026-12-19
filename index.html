@@ -166,7 +166,7 @@ body.tv label.mode:has(:focus-visible){border-color:#fff}
     </select>
     <p class="hint">ผู้ชนะถูกสุ่มด้วย crypto.getRandomValues ก่อนเริ่ม ภาพแซงกันเป็นเพียงการแสดง</p>
    </div>
-   <div class="bar"><span class="err" id="err" role="alert"></span><label style="display:flex;gap:8px;align-items:center;font-size:16px;min-height:44px"><input type="checkbox" id="fs" checked style="width:22px;height:22px"> เต็มจอ</label><label style="display:flex;gap:8px;align-items:center;font-size:16px;min-height:44px"><input type="checkbox" id="snd" style="width:22px;height:22px"> เสียง</label><button class="main" id="go">เริ่มแข่ง!</button></div>
+   <div class="bar"><span class="err" id="err" role="alert"></span><label style="display:flex;gap:8px;align-items:center;font-size:16px;min-height:44px"><input type="checkbox" id="fs" checked style="width:22px;height:22px"> เต็มจอ</label><label style="display:flex;gap:8px;align-items:center;font-size:16px;min-height:44px"><input type="checkbox" id="snd" style="width:22px;height:22px"> เสียง</label><label style="display:flex;gap:8px;align-items:center;font-size:16px;min-height:44px" title="อ่านชื่อผู้เล่นตามเหตุการณ์ ใช้เสียงอ่านภาษาไทยในเครื่องเท่านั้น ถ้าเครื่องไม่มีเสียงไทยจะไม่พูด"><input type="checkbox" id="voice" checked style="width:22px;height:22px"> พากย์</label><button class="main" id="go">เริ่มแข่ง!</button></div>
   </div>
  </div>
 </section>
@@ -482,7 +482,18 @@ function duck(x,y,ang,col,name,t,mode,lead,ch,rx,idx){
 // ---------- race loop ----------
 let raf=0,last=0,lastRank=[],evT=0,use3d=false,tsc=1,assetsP=null;
 function onPass(k){if(use3d)Scene3D.event('pass');if(window.GameAudio)GameAudio.sfx(k||'pass')}
-function say(m){$('#tk').textContent=m}
+function say(m){$('#tk').textContent=m;speak(m,false)}
+// พากย์เรียกชื่อ: ใช้เสียงอ่านภาษาไทย "ในเครื่อง" เท่านั้น (localService) ชื่อไม่ถูกส่งออกไปบริการภายนอก ไม่มีเสียงไทยในเครื่อง = ไม่พูด
+const VO={last:0,v:null};
+function voVoice(){try{const l=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang)&&v.localService);VO.v=l[0]||null}catch(e){VO.v=null}return VO.v}
+function speak(m,prio){
+ try{if(!('speechSynthesis' in window)||!$('#voice').checked||!$('#snd').checked)return;
+  const v=voVoice();if(!v)return;const now=performance.now();
+  if(!prio&&(now-VO.last<4000||speechSynthesis.speaking))return;
+  if(prio)speechSynthesis.cancel();
+  const txt=String(m).replace(/\([^)]*\)/g,' ').replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F]/gu,'').replace(/\s+/g,' ').trim();if(!txt)return;
+  const u=new SpeechSynthesisUtterance(txt);u.lang='th-TH';u.voice=v;u.rate=1.05;u.onstart=()=>{if(window.GameAudio&&GameAudio.duck)GameAudio.duck(2.8)};
+  VO.last=now;speechSynthesis.speak(u)}catch(e){}}
 function frame(ts){
  if(!S)return;
  if(!last)last=ts;
@@ -521,6 +532,7 @@ function draw(rdt){
  if(!lastRank.length||Math.floor(t*2)%2===0)lastRank=ids;
  const lz=track(arr[0].p).zone;
  if(window.GameAudio){GameAudio.intensity(0.15+0.85*Math.min(1,arr[0].p/0.95));if(S.audZone!==lz){S.audZone=lz;GameAudio.zone(lz);if(lz==='กระโดด')GameAudio.sfx('jump')}if(!S.audFin&&arr.some(o=>o.done)){S.audFin=1;GameAudio.sfx('finish')}}
+ if(!S.nearSaid&&arr[0].p>=0.9&&!arr[0].done){S.nearSaid=1;const m=S.ducks[arr[0].d.id].name+' ใกล้ถึงเส้นชัยแล้ว!';$('#tk').textContent=m;speak(m,true);evT=t}
  if(t-evT>3&&S.zoneSaid!==lz){S.zoneSaid=lz;say({'น้ำ':'ทุกตัวกำลังว่ายน้ำ','ภูเขา':'เริ่มปีนภูเขาแล้ว!','กระโดด':'กระโดดข้ามเหวขึ้นฟ้า!','ฟ้า':'ลอยเหนือเมฆ ใกล้เส้นชัยแล้ว!'}[lz]);evT=t}
 }
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -535,6 +547,7 @@ function winPic(d){ // รูปผู้ชนะสำหรับหน้า
 }
 function finish(){
  cancelAnimationFrame(raf);
+ try{if(S&&S.order)speak('ยินดีด้วย '+S.ducks[S.order[0]].name+' ผู้ชนะของเรา!',true)}catch(e){}
  if(use3d)Scene3D.stop();if(window.GameAudio){GameAudio.sfx('winner');GameAudio.sfx('crowd');GameAudio.stop()}
  try{if(wl){wl.release();wl=null}}catch(e){}
  setTimeout(()=>$('#again').focus({preventScroll:true}),100);
@@ -614,7 +627,7 @@ function launch(names,mode,gifts){
  use3d=false;tsc=1;$('#cv').style.display='block';$('#cv3').style.display='none';
  const go=()=>{
   if(want3d){try{Scene3D.init($('#cv3'));$('#cv').style.display='none';$('#cv3').style.display='block';Scene3D.start(S);use3d=true}catch(e){console.warn('3D ใช้ไม่ได้ กลับไปใช้ภาพ 2D',e);use3d=false;$('#cv').style.display='block';$('#cv3').style.display='none'}}
-  if($('#snd').checked&&window.GameAudio){GameAudio.start();if(GameAudio.preloadTraps)GameAudio.preloadTraps(curTraps.map(t=>t.id));GameAudio.sfx('start');if(curMap)GameAudio.ambience(curMap.id)}
+  if($('#snd').checked&&window.GameAudio){GameAudio.start();if(GameAudio.preloadTraps)GameAudio.preloadTraps(curTraps.map(t=>t.id));GameAudio.sfx('start');if(curMap)GameAudio.ambience(curMap.id);speak('ไปแล้วจ้า! เริ่มการแข่งขัน!',true)}
   last=0;raf=requestAnimationFrame(frame);
  };
  const want3d=$('#vm').value==='3d'&&window.Scene3D&&Scene3D.available();
@@ -649,7 +662,7 @@ function goFs(on){const d=document,el=d.documentElement,req=el.requestFullscreen
  else{try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(e){}pseudoFs(false)}}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('pfs'))pseudoFs(false)});
 document.addEventListener('fullscreenchange',syncFs);document.addEventListener('webkitfullscreenchange',syncFs);
-function resetAll(){cancelAnimationFrame(raf);try{if(wl){wl.release();wl=null}}catch(e){}if(window.Scene3D&&use3d){try{Scene3D.stop()}catch(e){}}S=null;E=null;$('#again').textContent='แข่งใหม่';$('#race').style.display='none';$('#result').style.display='none';$('#setup').style.display='block';document.body.classList.remove('racing');scrollTo(0,0);setTimeout(()=>$('#go').focus({preventScroll:true}),50)}
+function resetAll(){cancelAnimationFrame(raf);try{speechSynthesis.cancel()}catch(e){}try{if(wl){wl.release();wl=null}}catch(e){}if(window.Scene3D&&use3d){try{Scene3D.stop()}catch(e){}}S=null;E=null;$('#again').textContent='แข่งใหม่';$('#race').style.display='none';$('#result').style.display='none';$('#setup').style.display='block';document.body.classList.remove('racing');scrollTo(0,0);setTimeout(()=>$('#go').focus({preventScroll:true}),50)}
 let rstT=0;$('#rst').addEventListener('click',()=>{if(!rstT){$('#rst').textContent='กดอีกครั้งเพื่อยืนยัน';rstT=setTimeout(()=>{rstT=0;$('#rst').textContent='เริ่มใหม่'},3000);return}clearTimeout(rstT);rstT=0;$('#rst').textContent='เริ่มใหม่';resetAll()});
 $('#rst2').addEventListener('click',resetAll);
 $('#fsb').addEventListener('click',()=>goFs(!isFs()));
