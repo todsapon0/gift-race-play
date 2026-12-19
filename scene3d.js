@@ -262,7 +262,10 @@ const API=window.Scene3D={
     if(ext>0&&(ext<3||ext>12)){inner.scale.multiplyScalar(6/ext)}}
     const pos=P(t.u),nx=P(t.u+0.004),tan=nx.clone().sub(pos),ll=Math.hypot(tan.x,tan.z)||1;
     obj.position.set(pos.x+(-tan.z/ll)*(t.laneOffset||0),pos.y,pos.z+(tan.x/ll)*(t.laneOffset||0));obj.rotation.y=Math.atan2(tan.x,tan.z);
-    inner.traverse(o=>{if(o.isMesh)o.castShadow=true});scn.add(obj);trapObjs.push({obj,inner,t,base:inner.scale.x,y0:obj.position.y})});
+    inner.traverse(o=>{if(o.isMesh)o.castShadow=true});
+    {const D=window.__FXD,e=D&&D.spec[t.id],ic=D&&D.icon[t.id];if(e){const tx=canvasTex(256,160,(g,w,h)=>{if(ic)g.drawImage(ic,64,34,128,126);g.font='700 34px Prompt,sans-serif';g.textAlign='center';g.lineWidth=7;g.strokeStyle='rgba(14,27,46,.9)';g.strokeText(e.name,128,30);g.fillStyle='#fff';g.fillText(e.name,128,30)});tx.wrapS=tx.wrapT=T.ClampToEdgeWrapping;tx.encoding=T.sRGBEncoding;
+     const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false}));sp.scale.set(9,5.6,1);sp.position.set(0,(t.kind?7:10)+4,0);obj.add(sp)}}
+    scn.add(obj);trapObjs.push({obj,inner,t,base:inner.scale.x,y0:obj.position.y})});
   }); },
 
  start(S){
@@ -291,6 +294,12 @@ const API=window.Scene3D={
    const sg=g.userData.inner.userData.segs;if(sg){const ph=t*7+g.userData.inner.userData.phase;sg.forEach(o=>{const w=Math.sin(ph-o.k*0.9),l=Math.max(0,w);o.m.position.y=o.y0+(o.k>0?l*0.9:0);if(!o.dot)o.m.position.z=-o.k*1.26+w*0.18})}
    g.rotation.z=0;const rx=window.__react&&window.__react(o.d,t);if(rx){g.position.y+=rx.hop*1.6;g.rotation.y+=rx.spin;g.rotation.z=rx.wob;g.scale.setScalar(rx.sc*BIG3)}else g.scale.setScalar(BIG3);
    {let ex=g.userData.ex;if(rx){if(!ex){ex=g.userData.ex=makeEx();g.add(ex)}ex.visible=true;const pop=Math.min(1,rx.k*7);ex.scale.set(4*pop,3*pop,1);ex.position.set(0,8+rx.hop*1.6,0)}else if(ex)ex.visible=false}
+   {const D=window.__FXD;let fs=g.userData.fxs;
+    if(rx&&rx.fx&&D&&D.img[rx.fx]){const e=D.spec[rx.fx],im=D.img[rx.fx],f=Math.min(e.frames-1,Math.floor(rx.k*e.frames));
+     if(!fs){const cv=document.createElement('canvas');cv.width=cv.height=256;const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;fs=g.userData.fxs=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:false,depthWrite:false}));fs.renderOrder=20;fs.userData.cv=cv;fs.userData.tx=tx;fs.userData.f=-1;g.add(fs)}
+     if(fs.userData.f!==f||fs.userData.id!==rx.fx){const cx=fs.userData.cv.getContext('2d');cx.clearRect(0,0,256,256);cx.drawImage(im,(f%e.columns)*e.frameWidth,Math.floor(f/e.columns)*e.frameHeight,e.frameWidth,e.frameHeight,0,0,256,256);fs.userData.tx.needsUpdate=true;fs.userData.f=f;fs.userData.id=rx.fx}
+     fs.material.opacity=rx.k>0.85?Math.max(0,(1-rx.k)/0.15):1;fs.visible=true;fs.scale.set(10,10,1);fs.position.set(0,5.5+rx.hop*0.5,0)}
+    else if(fs)fs.visible=false}
    if(zone==='น้ำ'&&o.d.lane<12&&Math.random()<0.5)emitSplash(g.position);
    const w=g.userData.inner.userData.wings;if(w){const f=(zone==='ฟ้า'||zone==='กระโดด')?Math.sin(t*20+o.d.lane)*0.9:0;w[0].rotation.z=f;w[1].rotation.z=-f}
    const mx=g.userData.mixer;if(mx){const nm=zone==='น้ำ'?'swim':zone==='ภูเขา'?'climb':zone==='กระโดด'?'jump':'fly',a=g.userData.acts[nm];if(a&&g.userData.cur!==nm){Object.values(g.userData.acts).forEach(x=>x.stop());a.reset().play();g.userData.cur=nm}mx.update(dt)}

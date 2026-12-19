@@ -51,6 +51,10 @@ const A=window.GameAudio={
  zone(z){if(!on||ambOn)return;const t=ctx.currentTime;
   water.gain.linearRampToValueAtTime(z==='น้ำ'?0.5:0,t+0.8);
   wind.gain.linearRampToValueAtTime(z==='น้ำ'?0.05:(z==='ภูเขา'?0.25:0.4),t+0.8)},
+ preloadTraps(ids){if(!ctx)return;(ids||[]).forEach(id=>loadFile('trap-'+id))},
+ trapSfx(id){if(!on)return;const n='trap-'+id,nowS=performance.now();
+  if(samples[n]){if(lastT.trapfx&&nowS-lastT.trapfx<250)return;lastT.trapfx=nowS;playBuf(samples[n],0.85);return}
+  loadFile(n);A.sfx('trap')},
  sfx(n){if(!on)return;const t=ctx.currentTime;
   const nowS=performance.now();if(lastT[n]&&nowS-lastT[n]<(n==='trap'?350:120))return;lastT[n]=nowS;
   if(n==='trap'){tone(700,t,0.12,'square',0.05);tone(1250,t+0.07,0.18,'square',0.05)} // เสียงร้องตกใจ
