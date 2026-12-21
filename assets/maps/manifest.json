@@ -42,7 +42,7 @@
           "name": "น้ำวน",
           "u": 0.16,
           "laneOffset": 0,
-          "radius": 5.0,
+          "radius": 5,
           "triggerWindowU": 0.015,
           "animation": "spin",
           "visualReaction": "spin-and-wobble",
@@ -57,7 +57,7 @@
           "name": "ขอนไม้กลิ้ง",
           "u": 0.44,
           "laneOffset": 0,
-          "radius": 5.0,
+          "radius": 5,
           "triggerWindowU": 0.015,
           "animation": "roll",
           "visualReaction": "duck-hop",
@@ -67,7 +67,8 @@
           "sprite": "assets/maps/jungle/rolling_log.png",
           "sfx": "assets/audio/trap-hit.ogg"
         }
-      ]
+      ],
+      "trackVersion": 2
     },
     {
       "id": "waterpark",
@@ -86,7 +87,7 @@
           "name": "น้ำพุแรงดัน",
           "u": 0.2,
           "laneOffset": 0,
-          "radius": 5.0,
+          "radius": 5,
           "triggerWindowU": 0.015,
           "animation": "pulse",
           "visualReaction": "vertical-lift",
@@ -101,7 +102,7 @@
           "name": "กังหันน้ำ",
           "u": 0.48,
           "laneOffset": 0,
-          "radius": 5.0,
+          "radius": 5,
           "triggerWindowU": 0.015,
           "animation": "spin",
           "visualReaction": "duck-hop",
@@ -111,7 +112,8 @@
           "sprite": "assets/maps/waterpark/spinner.png",
           "sfx": "assets/audio/trap-hit.ogg"
         }
-      ]
+      ],
+      "trackVersion": 2
     },
     {
       "id": "candy",
@@ -130,7 +132,7 @@
           "name": "บ่อไซรัป",
           "u": 0.19,
           "laneOffset": 0,
-          "radius": 5.0,
+          "radius": 5,
           "triggerWindowU": 0.015,
           "animation": "pulse",
           "visualReaction": "stretch-and-recover",
@@ -145,7 +147,7 @@
           "name": "ค้อนลูกกวาด",
           "u": 0.5,
           "laneOffset": 0,
-          "radius": 5.0,
+          "radius": 5,
           "triggerWindowU": 0.015,
           "animation": "swing",
           "visualReaction": "duck-hop",
@@ -155,7 +157,8 @@
           "sprite": "assets/maps/candy/candy_hammer.png",
           "sfx": "assets/audio/trap-hit.ogg"
         }
-      ]
+      ],
+      "trackVersion": 2
     },
     {
       "id": "space",
@@ -174,7 +177,7 @@
           "name": "หลุมแรงโน้มถ่วง",
           "u": 0.17,
           "laneOffset": 0,
-          "radius": 5.0,
+          "radius": 5,
           "triggerWindowU": 0.015,
           "animation": "spin",
           "visualReaction": "spin-and-wobble",
@@ -189,7 +192,7 @@
           "name": "ประตูเลเซอร์",
           "u": 0.49,
           "laneOffset": 0,
-          "radius": 5.0,
+          "radius": 5,
           "triggerWindowU": 0.015,
           "animation": "pulse",
           "visualReaction": "flash-and-hop",
@@ -199,7 +202,8 @@
           "sprite": "assets/maps/space/laser_gate.png",
           "sfx": "assets/audio/trap-hit.ogg"
         }
-      ]
+      ],
+      "trackVersion": 2
     },
     {
       "id": "dinosaur",
@@ -218,7 +222,7 @@
           "name": "บ่อโคลน",
           "u": 0.18,
           "laneOffset": 0,
-          "radius": 5.0,
+          "radius": 5,
           "triggerWindowU": 0.015,
           "animation": "pulse",
           "visualReaction": "stretch-and-recover",
@@ -233,7 +237,7 @@
           "name": "หินตก",
           "u": 0.51,
           "laneOffset": 0,
-          "radius": 5.0,
+          "radius": 5,
           "triggerWindowU": 0.015,
           "animation": "bounce",
           "visualReaction": "duck-hop",
@@ -243,7 +247,8 @@
           "sprite": "assets/maps/dinosaur/falling_boulder.png",
           "sfx": "assets/audio/trap-hit.ogg"
         }
-      ]
+      ],
+      "trackVersion": 2
     },
     {
       "id": "ocean",
@@ -262,7 +267,7 @@
           "name": "ฟองน้ำพุ",
           "u": 0.17,
           "laneOffset": 0,
-          "radius": 5.0,
+          "radius": 5,
           "triggerWindowU": 0.015,
           "animation": "pulse",
           "visualReaction": "vertical-lift",
@@ -277,7 +282,7 @@
           "name": "สาหร่ายพัน",
           "u": 0.47,
           "laneOffset": 0,
-          "radius": 5.0,
+          "radius": 5,
           "triggerWindowU": 0.015,
           "animation": "swing",
           "visualReaction": "sway-and-recover",
@@ -287,7 +292,8 @@
           "sprite": "assets/maps/ocean/kelp_snare.png",
           "sfx": "assets/audio/trap-hit.ogg"
         }
-      ]
+      ],
+      "trackVersion": 2
     }
   ],
   "audio": {

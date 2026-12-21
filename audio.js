@@ -43,9 +43,12 @@ const A=window.GameAudio={
    if(samples[FILES.rush]){rushG=ctx.createGain();rushG.gain.value=0;rushG.connect(master);playBuf(samples[FILES.rush],1,rushG,true)}
    synthMusic=false;clearInterval(timer);timer=0});
  },
- voice(n,prio){ // คลิปพากย์สำรอง (ไม่มีชื่อผู้เล่น) ใช้เมื่อเครื่องไม่มีเสียงอ่านไทย
-  if(!on)return;const f='voice/'+n,go=()=>{if(!on||!master||!samples[f])return;const now=performance.now();if(!prio&&now<(A._vu||0))return;const b=samples[f];A._vu=now+b.duration*1000+300;playBuf(b,1);A.duck(b.duration+0.3)};if(samples[f])go();else loadFile(f).then(go)},
- preloadVoice(){if(!ctx)return;['go','overtake-1','overtake-2','overtake-3','lead-1','lead-2','trap-1','trap-2','trap-3','near-finish','finish','winner'].forEach(n=>loadFile('voice/'+n))},
+ voiceUrl(key,url,prio){ // เล่นคลิปพากย์จาก URL (ถอดรหัสแล้วแคช) ลดเพลงชั่วคราว ไม่พูดซ้อนกัน
+  if(!on||!ctx)return;const go=()=>{if(!on||!master||!samples[key])return;const now=performance.now();if(!prio&&now<(A._vu||0))return;const b=samples[key];A._vu=now+b.duration*1000+300;playBuf(b,1);A.duck(b.duration+0.3)};
+  if(samples[key])return go();
+  if(!loading[key])loading[key]=fetch(url).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>ctx.decodeAudioData(b,ok,no))).then(buf=>{samples[key]=buf}).catch(()=>{});
+  loading[key].then(go)},
+ preloadVoice(items){if(!ctx)return;(items||[]).forEach(([key,url])=>{if(samples[key]||loading[key])return;loading[key]=fetch(url).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>ctx.decodeAudioData(b,ok,no))).then(buf=>{samples[key]=buf}).catch(()=>{})})},
  duck(sec){if(!on||!master)return;const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(0.28,t+0.15);master.gain.linearRampToValueAtTime(0.7,t+(sec||2.5))}, // ลดเพลงชั่วคราวตอนพากย์
  stop(){on=false;clearInterval(timer);timer=0;const m=master,mg=musicG,rg=rushG,as=ambSrc;master=null;musicG=rushG=ambSrc=ambG=null;
   if(m){const t=ctx.currentTime;m.gain.setValueAtTime(m.gain.value,t);m.gain.linearRampToValueAtTime(0,t+3);setTimeout(()=>{try{m.disconnect()}catch(e){}if(as)try{as.s.stop()}catch(e){}},3200)}},

@@ -147,26 +147,37 @@ function camTarget(S,arr,t,leaderPos,tan,zone,ahead){
  const back=tmpB.set(-tan.x,0,-tan.z).normalize();
  if(cs.mode==='intro'){pos.set(70,150,-L*0.42);look.set(0,25,-L*0.42)}
  else if(cs.mode==='finish'){ // มุมด้านข้างตั้งฉากกับเส้นชัย: เส้นชัยเป็นเส้นตั้งกลางจอ เห็นทุกคนวิ่งผ่านเส้น
-  const f=P(0.965),g=P(0.969),tx=g.x-f.x,tz=g.z-f.z,tl=Math.hypot(tx,tz)||1,sx=-tz/tl,sz=tx/tl;
-  pos.set(f.x+sx*52,f.y+12,f.z+sz*52);look.set(f.x,f.y+2,f.z);fov=55}
+  const f=P(0.965),g=P(0.969),tx=g.x-f.x,tz=g.z-f.z,tl=Math.hypot(tx,tz)||1,sx=-tz/tl,sz=tx/tl,bx=-tx/tl,bz=-tz/tl;
+  look.set(f.x,f.y+2,f.z);fov=55;
+  // เลือกตำแหน่งกล้องที่ไม่ฝังในหิน/ไม่มองจากใต้พื้น: ลองด้านข้างซ้าย-ขวา แล้วค่อยหลังสูง (ทดสอบรังสีทุก 10 เฟรม)
+  const cands=[[sx*52,12,sz*52],[-sx*52,12,-sz*52],[sx*34,26,sz*34],[bx*46,30,bz*46]];
+  if(!cs.finCand||(camN%10)===0){let pick=3;
+   if(curTrackObj){for(let i=0;i<cands.length;i++){const c=cands[i],p=new T.Vector3(look.x+c[0],look.y+c[1],look.z+c[2]),d=p.clone().sub(look),L=d.length();
+     rc.set(look,d.clone().normalize());rc.far=L;const h1=rc.intersectObject(curTrackObj,true).filter(x=>x.distance>3);
+     rc.set(p,new T.Vector3(0,1,0));rc.far=40;const h2=rc.intersectObject(curTrackObj,true);
+     if(!h1.length&&!h2.length){pick=i;break}}}
+   cs.finCand=pick}
+  const c=cands[cs.finCand];pos.set(look.x+c[0],look.y+c[1],look.z+c[2])}
  else if(cs.mode==='jump'){pos.copy(leaderPos).add(new T.Vector3(46,16,8));look.copy(leaderPos).add(new T.Vector3(0,4,-14));fov=60}
  else if(cs.mode==='side'){pos.copy(pack).add(new T.Vector3(-34,10,0));look.copy(pack).add(new T.Vector3(0,2,-6))}
  else if(cs.mode==='low'){pos.copy(leaderPos).add(back.clone().multiplyScalar(24)).add(new T.Vector3(4,5,0));look.copy(leaderPos).add(new T.Vector3(0,3,0).addScaledVector(back,-18));fov=68}
  else { // กล้องนิ่งอย่างเดียว: ถอยหลังและยกสูงให้เห็นทั้งกลุ่ม ไม่สลับมุมไปมา
   const all=arr.map(o=>P(o.p,new T.Vector3())),c=new T.Vector3();all.forEach(v=>c.add(v));c.multiplyScalar(1/all.length);
   let sp=0;all.forEach(v=>{sp=Math.max(sp,v.distanceTo(leaderPos))});
-  const f=c.clone().lerp(leaderPos,0.5),dist=Math.min(80,30+sp*0.7);
-  pos.copy(f).add(back.clone().multiplyScalar(dist)).add(new T.Vector3(0,dist*0.7,0));look.copy(f).add(new T.Vector3(0,1,0))}
+  const f=c.clone().lerp(leaderPos,0.25),dist=Math.min(90,38+sp*0.6); // ศูนย์กลางไปทางกลุ่มมากกว่าผู้นำ กลุ่มจะอยู่กลางจอ ไม่ถูกดันลงขอบล่าง
+  pos.copy(f).add(back.clone().multiplyScalar(dist)).add(new T.Vector3(0,dist*0.7,0));look.copy(f).add(new T.Vector3(0,1,0));
+  pos.y=Math.max(pos.y,leaderPos.y+14+dist*0.55)} // กล้องต้องสูงกว่าระดับผู้นำเสมอ ไม่งั้นไปอยู่ใต้แพลตฟอร์มฟ้า เห็นแต่ด้านล่างสีดำ
  return {pos,look,fov};
 }
 function updateCamera(S,arr,t,dt){
  const lead=arr[0],lp=P(lead.p),ahead=P(lead.p+0.01),tan=ahead.clone().sub(lp),zone=window.__track(lead.p).zone;
  if(t>3.2&&cs.mode==='intro'){cs.mode='chase';cs.until=t+5}
- if(lead.p>0.93&&cs.mode!=='finish'){cs.mode='finish'}
+ if(lead.p>0.93&&cs.mode!=='finish'){cs.mode='finish';cs.snap=true;cs.finCand=null}
  else if(cs.mode!=='finish'&&cs.mode!=='intro'){
   cs.mode='chase'
  }
  const tg=camTarget(S,arr,t,lp,tan,zone);
+ if(cs.snap){cs.snap=false;cs.pos.copy(tg.pos);cs.look.copy(tg.look)} // เข้าโหมดเส้นชัยให้ตัดภาพทันที ไม่เลื่อนกล้องผ่านใต้แพลตฟอร์ม
  // กล้องทะลุกำแพงหิน: ยิงรังสีจากจุดมองไปตำแหน่งกล้อง ถ้าชนฉาก ดึงกล้องเข้าใกล้ (ตรวจทุก 4 เฟรม)
  if(curTrackObj&&!API.noOcc&&cs.mode!=='intro'){
   // ถ้ากล้องโดนหินบัง: ลองยกกล้องให้สูงขึ้นก่อน (ไม่ซูมเข้าใกล้) ถ้ายังบังอยู่ค่อยดึงเข้าแบบเบา ๆ
@@ -285,7 +296,7 @@ const API=window.Scene3D={
  start(S){
   curChar=S.char||'duck';
   duckG.forEach(g=>scn.remove(g));duckG=S.ducks.map(makeDuck);
-  cs.mode='intro';cs.until=0;cs.forced=false;cs.pos.set(0,170,-120);cs.look.set(0,20,-200);fw.forEach(f=>scn.remove(f.p));fw=[];API.fwDone=false;
+  cs.mode='intro';cs.until=0;cs.finCand=null;cs.snap=false;cs.forced=false;cs.pos.set(0,170,-120);cs.look.set(0,20,-200);fw.forEach(f=>scn.remove(f.p));fw=[];API.fwDone=false;
   API.resize();
  },
  stop(){duckG.forEach(g=>scn.remove(g));duckG=[]},
