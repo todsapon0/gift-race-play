@@ -68,7 +68,7 @@
           "sfx": "assets/audio/trap-hit.ogg"
         }
       ],
-      "trackVersion": 2
+      "trackVersion": 3
     },
     {
       "id": "waterpark",
@@ -113,7 +113,7 @@
           "sfx": "assets/audio/trap-hit.ogg"
         }
       ],
-      "trackVersion": 2
+      "trackVersion": 3
     },
     {
       "id": "candy",
@@ -158,7 +158,7 @@
           "sfx": "assets/audio/trap-hit.ogg"
         }
       ],
-      "trackVersion": 2
+      "trackVersion": 3
     },
     {
       "id": "space",
@@ -203,7 +203,7 @@
           "sfx": "assets/audio/trap-hit.ogg"
         }
       ],
-      "trackVersion": 2
+      "trackVersion": 3
     },
     {
       "id": "dinosaur",
@@ -248,7 +248,7 @@
           "sfx": "assets/audio/trap-hit.ogg"
         }
       ],
-      "trackVersion": 2
+      "trackVersion": 3
     },
     {
       "id": "ocean",
@@ -293,7 +293,7 @@
           "sfx": "assets/audio/trap-hit.ogg"
         }
       ],
-      "trackVersion": 2
+      "trackVersion": 3
     }
   ],
   "audio": {

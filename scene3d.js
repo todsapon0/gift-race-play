@@ -189,7 +189,7 @@ function updateCamera(S,arr,t,dt){
     if(!(h.length&&h[0].distance<L2-0.3)){chosen=c;break}else if(c===cands[0])fb=Math.max(0.55,(h[0].distance-1.2)/L2)}
    camCand=chosen||cands[0];camFrac=chosen?1:fb}
   const c=camCand;tg.pos.copy(tg.look).addScaledVector(dir,c[0]);tg.pos.y+=dist*c[1];
-  if(camFrac<1)tg.pos.copy(tg.look).addScaledVector(tg.pos.clone().sub(tg.look),camFrac)}
+  if(camFrac<1){const dv=tg.pos.clone().sub(tg.look);tg.pos.copy(tg.look).addScaledVector(dv,camFrac)}} // (แก้บัค: เดิมคัดลอกจุดมองทับก่อนคำนวณเวกเตอร์ ทำให้กล้องไปอยู่ที่จุดมองพอดี เห็นเป็นพื้นสีเทา)
  const k=1-Math.exp(-dt*(cs.mode==='intro'?1.5:1.8));
  cs.pos.lerp(tg.pos,k);cs.look.lerp(tg.look,k);cam.position.copy(cs.pos);cam.lookAt(cs.look);
  // กันกล้องหลุดจากตัวนำ: ถ้าผู้นำออกนอกจอ/อยู่หลังกล้อง ให้กระชากกล้องไปตำแหน่งเป้าหมายทันที (กรณีเฟรมเรตต่ำหรือกระโดดข้ามเหว)
