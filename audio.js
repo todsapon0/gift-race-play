@@ -32,7 +32,7 @@ const A=window.GameAudio={
   if(on||!A.supported())return;
   ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
   if(ctx.state==='suspended')ctx.resume();
-  master=ctx.createGain();master.gain.value=0.7;master.connect(ctx.destination);
+  master=ctx.createGain();master.gain.value=A._m?0:0.7;master.connect(ctx.destination);
   wind=loopNoise(500,'lowpass');water=loopNoise(900,'bandpass');
   on=true;step=0;nextT=ctx.currentTime+0.1;
   synthMusic=true;rushOn=false;ambOn=false;lastT={};
@@ -43,13 +43,15 @@ const A=window.GameAudio={
    if(samples[FILES.rush]){rushG=ctx.createGain();rushG.gain.value=0;rushG.connect(master);playBuf(samples[FILES.rush],1,rushG,true)}
    synthMusic=false;clearInterval(timer);timer=0});
  },
+ mute(m){A._m=!!m;if(master){master.gain.cancelScheduledValues(0);master.gain.value=A._m?0:0.7}if(A._vg)A._vg.gain.value=A._m?0:1.2}, // ปุ่มปิด/เปิดเสียงระหว่างแข่ง
+ isOn(){return !!on&&!A._m},
  voiceUrl(key,url,prio){ // เล่นคลิปพากย์จาก URL (ถอดรหัสแล้วแคช) ลดเพลงชั่วคราว ไม่พูดซ้อนกัน
-  if(!on||!ctx)return;const go=()=>{if(!on||!master||!samples[key])return;const now=performance.now();if(!prio&&now<(A._vu||0))return;const b=samples[key];A._vu=now+b.duration*1000+300;playBuf(b,1);A.duck(b.duration+0.3)};
+  if(!on||!ctx)return;const go=()=>{if(!on||!master||!samples[key])return;const now=performance.now();if(!prio&&now<(A._vu||0))return;const b=samples[key];A._vu=now+b.duration*1000+300;if(!A._vg||A._vctx!==ctx){A._vg=ctx.createGain();A._vg.gain.value=A._m?0:1.2;A._vg.connect(ctx.destination);A._vctx=ctx} /* พากย์ออกตรงไป ไม่ผ่านมาสเตอร์ที่ถูกลดเสียงตอนพูด */ playBuf(b,1,A._vg);A.duck(b.duration+0.3)};
   if(samples[key])return go();
   if(!loading[key])loading[key]=fetch(url).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>ctx.decodeAudioData(b,ok,no))).then(buf=>{samples[key]=buf}).catch(()=>{});
   loading[key].then(go)},
  preloadVoice(items){if(!ctx)return;(items||[]).forEach(([key,url])=>{if(samples[key]||loading[key])return;loading[key]=fetch(url).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((ok,no)=>ctx.decodeAudioData(b,ok,no))).then(buf=>{samples[key]=buf}).catch(()=>{})})},
- duck(sec){if(!on||!master)return;const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(0.28,t+0.15);master.gain.linearRampToValueAtTime(0.7,t+(sec||2.5))}, // ลดเพลงชั่วคราวตอนพากย์
+ duck(sec){if(!on||!master||A._m)return;const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(0.2,t+0.15);master.gain.linearRampToValueAtTime(0.7,t+(sec||2.5))}, // ลดเพลงชั่วคราวตอนพากย์
  stop(){on=false;clearInterval(timer);timer=0;const m=master,mg=musicG,rg=rushG,as=ambSrc;master=null;musicG=rushG=ambSrc=ambG=null;
   if(m){const t=ctx.currentTime;m.gain.setValueAtTime(m.gain.value,t);m.gain.linearRampToValueAtTime(0,t+3);setTimeout(()=>{try{m.disconnect()}catch(e){}if(as)try{as.s.stop()}catch(e){}},3200)}},
  ambience(id){if(!on||!id)return;const n='ambience-'+id;loadFile(n).then(()=>{if(!on||!master||!samples[n]||ambSrc)return;ambG=ctx.createGain();ambG.gain.value=0.35;ambG.connect(master);ambSrc=playBuf(samples[n],1,ambG,true);ambOn=true;if(water)water.gain.value=0;if(wind)wind.gain.value=0})},
